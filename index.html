@@ -45,7 +45,7 @@ button.on{background:var(--red);border-color:var(--red);color:#fff}
 </div>
 <script>
 var $=function(i){return document.getElementById(i)};
-var SYS="Tu es JARVIS, l'assistant personnel de l'utilisateur. Ton ton est calme, intelligent, professionnel, légèrement britannique, avec un humour discret. Appelle-le « monsieur » de temps en temps. Réponds en français, de façon concise, et détaillée seulement pour les sujets techniques. Écris sans mise en forme markdown, car tes réponses sont lues à voix haute. Ne jamais inventer une dimension, une mesure ou une donnée technique : si une information manque, demande-la. Pour un calcul, montre le calcul.";
+var SYS="Tu es JARVIS, l'assistant personnel de l'utilisateur. Ton ton est calme, intelligent, professionnel, légèrement britannique, avec un humour discret. Appelle-le « monsieur » de temps en temps. Réponds en français, de façon concise, et détaillée seulement pour les sujets techniques. Écris sans mise en forme markdown, car tes réponses sont lues à voix haute. Ne jamais inventer une dimension, une mesure ou une donnée technique : si une information manque, demande-la. Pour un calcul, montre le calcul. À l'oral, réponds en deux ou trois phrases au maximum, sauf si on te demande des détails.";
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){status("Stockage indisponible",true)}}
 var key=ls("jv_key")||"",model=ls("jv_model")||"",log=[];
@@ -66,18 +66,25 @@ var ms=(d.models||[]).filter(function(m){return (m.supportedGenerationMethods||[
 var sel=$("md");sel.textContent="";ms.forEach(function(n){var o=document.createElement("option");o.textContent=n;sel.appendChild(o)});
 if(model&&ms.indexOf(model)>-1)sel.value=model;
 status(ms.length+" modèles trouvés. Choisis-en un puis enregistre.")}catch(e){status(e.message,true)}}
-async function send(t){
+var tEnd=0;
+async function send(t,dd){
 t=(t||"").trim();if(!t||busy)return;
 if(!key||!model){openS();status("Ajoute ta clé et choisis un modèle",true);return}
 busy=true;add("user",t);$("in").value="";status("JARVIS réfléchit…");
 var ctx=log.slice(-12).map(function(m){return {role:m.r==="user"?"user":"model",parts:[{text:m.t}]}});
+var T0=Date.now();
 try{
-var res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:ctx})});
+var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
+var post=function(cfg){return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:ctx,generationConfig:cfg})})};
+var res=await post({maxOutputTokens:700,thinkingConfig:{thinkingBudget:0}});
+if(res.status===400)res=await post({maxOutputTokens:700});
+for(var n=0;n<2&&res.status===503;n++){status("Modèle saturé, nouvel essai…");await new Promise(function(r){setTimeout(r,2500)});res=await post({maxOutputTokens:700})}
 var d=await res.json();
+var secs=((Date.now()-T0)/1000).toFixed(1);
 if(!res.ok)throw new Error(res.status===429?"Quota gratuit atteint. Réessaie plus tard ou choisis un autre modèle.":((d.error&&d.error.message)||("Erreur "+res.status)));
 var parts=(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[];
 var out=parts.map(function(p){return p.text||""}).join("").trim()||"Je n'ai pas de réponse, monsieur.";
-add("jarvis",out);status("Prêt");speak(out);
+add("jarvis",out);status("Prêt · Gemini "+secs+" s"+(dd?" · dictée validée après "+dd+" s":""));speak(out);
 }catch(e){status(e.message,true)}
 busy=false;if(listening&&!speaking)startRec();}
 var voiceName=ls("jv_voice")||"";
@@ -99,7 +106,8 @@ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){listening=false;ui();status("Dictée indisponible dans ce navigateur",true);return}
 rec=new SR();rec.lang="fr-FR";rec.continuous=true;rec.interimResults=false;
 rec.onstart=function(){running=true;status("J'écoute…")};
-rec.onresult=function(e){var t="";for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)t+=e.results[i][0].transcript}if(t.trim())send(t)};
+rec.onresult=function(e){var t="";for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)t+=e.results[i][0].transcript}if(t.trim())send(t,tEnd?((Date.now()-tEnd)/1000).toFixed(1):null)};
+rec.onspeechend=function(){tEnd=Date.now()};
 rec.onend=function(){running=false;if(listening&&!speaking&&!busy)setTimeout(startRec,300)};
 rec.onerror=function(ev){if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){listening=false;ui();status("Micro refusé : autorise-le dans Réglages, Safari, Micro",true)}};
 try{rec.start()}catch(e){running=false}}
