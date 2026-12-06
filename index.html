@@ -39,6 +39,7 @@ button.on{background:var(--red);border-color:var(--red);color:#fff}
 <div class="row"><button id="lm">Charger les modèles</button></div>
 <label>Modèle</label><select id="md"></select>
 <label><input type="checkbox" id="vo" checked> Réponse à voix haute</label>
+<label>Voix de JARVIS (choisis-en une pour l'écouter)</label><select id="vc"></select>
 <div class="row"><button id="tv">Tester la voix</button></div>
 <div class="row"><button id="sv" class="p">Enregistrer</button><button id="ex">Exporter la mémoire</button><button id="cl">Effacer la mémoire</button></div>
 </div>
@@ -79,12 +80,15 @@ var out=parts.map(function(p){return p.text||""}).join("").trim()||"Je n'ai pas 
 add("jarvis",out);status("Prêt");speak(out);
 }catch(e){status(e.message,true)}
 busy=false;if(listening&&!speaking)startRec();}
+var voiceName=ls("jv_voice")||"";
+function fillVoices(){var sel=$("vc");if(!sel||!window.speechSynthesis)return;var vs=speechSynthesis.getVoices().filter(function(x){return x.lang.indexOf("fr")===0});sel.textContent="";var a=document.createElement("option");a.value="";a.textContent="Automatique";sel.appendChild(a);vs.forEach(function(x){var o=document.createElement("option");o.value=x.name;o.textContent=x.name+" ("+x.lang+")";sel.appendChild(o)});sel.value=voiceName}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=fillVoices;
 var unlocked=false;
 function unlock(){if(unlocked||!window.speechSynthesis)return;unlocked=true;try{var u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function speak(t,force){
 if((!force&&!$("vo").checked)||!window.speechSynthesis)return;
 var u=new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,""));u.lang="fr-FR";u.volume=1;
-var v=speechSynthesis.getVoices().filter(function(x){return x.lang.indexOf("fr")===0})[0];if(v)u.voice=v;
+var all=speechSynthesis.getVoices();var v=all.filter(function(x){return x.name===voiceName})[0]||all.filter(function(x){return x.lang.indexOf("fr")===0})[0];if(v)u.voice=v;
 speaking=true;if(rec&&running){try{rec.stop()}catch(e){}}
 u.onend=u.onerror=function(){speaking=false;if(listening)startRec()};
 if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
@@ -103,6 +107,8 @@ $("mic").onclick=function(){unlock();listening=!listening;ui();if(listening){sta
 $("go").onclick=function(){unlock();send($("in").value)};
 $("in").onkeydown=function(e){if(e.key==="Enter"){unlock();send($("in").value)}};
 $("tv").onclick=function(){unlock();speak("Bonjour monsieur. La voix fonctionne.",true)};
+$("vc").onchange=function(){voiceName=this.value;sv("jv_voice",voiceName);unlock();speak("Bonjour monsieur. Voici cette voix.",true)};
+$("bs").addEventListener("click",fillVoices);
 if(window.speechSynthesis){speechSynthesis.getVoices()}
 $("bs").onclick=openS;$("lm").onclick=loadModels;
 $("sv").onclick=function(){key=$("ky").value.trim();model=$("md").value||model;sv("jv_key",key);sv("jv_model",model);closeS();status(model?"Réglages enregistrés":"Choisis un modèle",!model)};
