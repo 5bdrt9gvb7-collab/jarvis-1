@@ -6,33 +6,57 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>JARVIS</title>
 <style>
-:root{--bg:#0c1118;--panel:#151d2a;--line:#26324a;--tx:#e8edf5;--mut:#8a97ad;--gold:#d9a441;--red:#e5604d}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,"Helvetica Neue",sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
-h1{font:600 20px Georgia,serif;letter-spacing:.14em;margin:0;color:var(--gold)}
-#st{font-size:13px;color:var(--mut);padding:6px 16px;min-height:28px}
-#st.err{color:var(--red)}
-#log{flex:1;overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:10px}
-.m{max-width:88%;padding:10px 13px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
-.u{align-self:flex-end;background:var(--panel)}
-.j{align-self:flex-start;border-left:3px solid var(--gold);padding-left:12px;background:transparent}
-#bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
-#in{flex:1;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx)}
-button{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx)}
-button.p{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:600}
+:root{--bg:#050b12;--cy:#37e6d8;--line:rgba(55,230,216,.35);--panel:rgba(8,28,42,.78);--tx:#e6f7fb;--mut:#8fb3bd;--gold:#d9a441;--red:#ff6b57}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{background:#050b12 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34zM28 100L0 84V66m56 0v18L28 100' fill='none' stroke='%2337e6d8' stroke-opacity='.09'/%3E%3C/svg%3E");color:var(--tx);font:13px/1.4 -apple-system,"Helvetica Neue",sans-serif}
+#hud{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+#hd{grid-column:1/4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#st{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 10px;max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st.err{color:var(--red);border-color:var(--red)}
+#pj{font:600 15px Georgia,serif;letter-spacing:.08em;color:var(--tx)}
+.col{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px;min-height:0}
+#mid{position:relative;min-height:0}
+#orb{position:absolute;inset:0;width:100%;height:100%}
+#ws{position:absolute;left:4%;right:4%;bottom:0;max-height:30%}
+.w{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 0 16px rgba(55,230,216,.12) inset;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.wh{display:flex;justify-content:space-between;padding:6px 10px;font-weight:600;color:var(--cy);cursor:pointer}
+.wh::after{content:"⤢";color:var(--mut)}
+.w.big .wh::after{content:"✕ Fermer"}
+.wb{flex:1;min-height:0;overflow:auto;padding:0 10px 8px}
+.w.big{position:fixed;inset:calc(8px + env(safe-area-inset-top)) 8px 8px;z-index:8;background:rgba(4,14,22,.97);font-size:15px}
+.cat{color:var(--gold);margin-top:6px;font-weight:600}.it{padding:2px 0;border-bottom:1px solid rgba(55,230,216,.12)}
+.t{margin:3px 0}.t.u{color:var(--mut)}.t.j{color:var(--tx)}
+.m{padding:6px 8px;margin:6px 0;border-radius:8px;background:rgba(0,0,0,.25)}.j{border-left:3px solid var(--gold)}
+#foot{grid-column:1/4;display:flex;flex-direction:column;gap:4px}
+#cap{min-height:18px;text-align:center;color:var(--tx);font-size:13px;max-height:3.9em;overflow:hidden}
+#bar{display:flex;gap:6px}
+#in{flex:1;min-width:0;font-size:16px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx)}
+button{font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx)}
+button.p{background:var(--cy);color:#02181a;border-color:var(--cy);font-weight:600}
 button.on{background:var(--red);border-color:var(--red);color:#fff}
-#mic{margin:0 12px 10px;padding:14px}
-#s{position:fixed;inset:0;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 16px 16px;overflow-y:auto;display:none}
+.toast{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:50;background:rgba(6,36,46,.96);border:1px solid var(--cy);padding:7px 14px;border-radius:10px;font-size:13px}
+#s{position:fixed;inset:0;z-index:30;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 16px 16px;overflow-y:auto;display:none}
+#s h1{font:600 20px Georgia,serif;color:var(--gold);margin:0}
 #s label{display:block;margin:14px 0 6px;color:var(--mut);font-size:14px}
 #s input[type=password],#s select{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@keyframes fi{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.col .w,#ws{animation:fi .5s ease}
+#hud.clean .col,#hud.clean #ws{display:none}
+#hud.clean{grid-template-rows:minmax(0,1fr) auto}
+#hud.clean #mid{position:fixed;inset:0;z-index:0}
+#hud.clean #hd{position:absolute;top:calc(6px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));z-index:2}
+#hud.clean #foot{grid-row:2;position:relative;z-index:2}
+#pj{display:none}
+@media (orientation:portrait){#hud{grid-template-columns:1fr;grid-template-rows:auto 36vh auto auto auto;overflow-y:auto}#hd,#foot{grid-column:1}.col{grid-template-rows:auto}.col .w{max-height:26vh}}
 </style></head><body>
-<header><h1>JARVIS</h1><button id="bs">Réglages</button></header>
-<div id="st">Prêt</div>
-<div id="log"></div>
-<button id="mic" class="p">Écouter</button>
-<div id="bar"><button id="ph">Photo</button><input type="file" id="pf" accept="image/*" hidden><input id="in" placeholder="Écris ou dicte ta demande" autocomplete="off"><button id="go" class="p">Envoyer</button></div>
+<div id="hud" class="clean">
+<div id="hd"><div id="st">Prêt</div><div id="pj">Projets / Accueil</div><button id="bs">Réglages</button></div>
+<div class="col"><div class="w" id="wm"><div class="wh">Mémoire</div><div class="wb" id="mem"></div></div><div class="w" id="wi"><div class="wh">Idées</div><div class="wb" id="ide"></div></div></div>
+<div id="mid"><canvas id="orb"></canvas><div class="w" id="ws"><div class="wh">Propositions de JARVIS</div><div class="wb" id="sug"></div></div></div>
+<div class="col"><div class="w" id="wr"><div class="wh">Résultats</div><div class="wb" id="log"></div></div><div class="w" id="wc"><div class="wh">Conversation</div><div class="wb" id="conv"></div></div></div>
+<div id="foot"><div id="cap"></div><div id="bar"><button id="mic" class="p">Écouter</button><button id="ph">Photo</button><input type="file" id="pf" accept="image/*" hidden><input id="in" placeholder="Écris ou dicte ta demande" autocomplete="off"><button id="go" class="p">Envoyer</button></div></div>
+</div>
 <div id="s">
 <h1>Réglages</h1>
 <label>Clé API Gemini (reste dans cet appareil)</label><input id="ky" type="password" autocomplete="off">
@@ -40,19 +64,20 @@ button.on{background:var(--red);border-color:var(--red);color:#fff}
 <label>Modèle</label><select id="md"></select>
 <label><input type="checkbox" id="vo" checked> Réponse à voix haute</label>
 <label>Voix de JARVIS (choisis-en une pour l'écouter)</label><select id="vc"></select>
+<label><input type="checkbox" id="gv"> Voix Gemini naturelle (quota gratuit limité)</label><label>Voix Gemini (masculines à écouter)</label><select id="gn"></select><label>Modèle de voix Gemini (après « Charger les modèles »)</label><select id="gm"></select>
 <div class="row"><button id="tv">Tester la voix</button></div>
 <div class="row"><button id="sv" class="p">Enregistrer</button><button id="ex">Exporter la mémoire</button><button id="cl">Effacer la mémoire</button></div>
 </div>
 <script>
 var $=function(i){return document.getElementById(i)};
-var SYS="Tu es JARVIS, l'assistant personnel de l'utilisateur. Ton ton est calme, intelligent, professionnel, légèrement britannique, avec un humour discret. Appelle-le « monsieur » de temps en temps. Réponds en français, de façon concise, et détaillée seulement pour les sujets techniques. Écris sans mise en forme markdown, car tes réponses sont lues à voix haute. Ne jamais inventer une dimension, une mesure ou une donnée technique : si une information manque, demande-la. Pour un calcul, montre le calcul. À l'oral, réponds en deux ou trois phrases au maximum, sauf si on te demande des détails. Pour tout calcul d'électricité ou d'électronique et toute conversion d'unités, utilise toujours les outils fournis et ne calcule jamais de tête. Si une valeur manque, demande-la. Pour une découpe de panneaux, demande toujours les dimensions du panneau, celles des pièces et l'épaisseur du trait de scie. Pour les plans, pièces 3D, cadres, calendrier, e-mails et la mémoire (tâches, projets, dépenses, achats, stocks, rendez-vous), utilise les outils fournis ; supprimer exige la confirmation de l'utilisateur. Pour du code (Arduino, ESP32, OpenSCAD), écris-le dans un bloc entre trois accents graves : il ne sera pas lu à voix haute.";
+var SYS="Tu es JARVIS, l'assistant personnel de l'utilisateur. Ton ton est calme, intelligent, professionnel, légèrement britannique, avec un humour discret. Appelle-le « monsieur » de temps en temps. Réponds en français, de façon concise, et détaillée seulement pour les sujets techniques. Écris sans mise en forme markdown, car tes réponses sont lues à voix haute. Ne jamais inventer une dimension, une mesure ou une donnée technique : si une information manque, demande-la. Pour un calcul, montre le calcul. À l'oral, réponds en deux ou trois phrases au maximum, sauf si on te demande des détails. Pour tout calcul d'électricité ou d'électronique et toute conversion d'unités, utilise toujours les outils fournis et ne calcule jamais de tête. Si une valeur manque, demande-la. Pour une découpe de panneaux, demande toujours les dimensions du panneau, celles des pièces et l'épaisseur du trait de scie. Pour les plans, pièces 3D, cadres, calendrier, e-mails et la mémoire (tâches, projets, dépenses, achats, stocks, rendez-vous), utilise les outils fournis ; supprimer exige la confirmation de l'utilisateur. Pour du code (Arduino, ESP32, OpenSCAD), écris-le dans un bloc entre trois accents graves : il ne sera pas lu à voix haute. Tu mènes de vraies conversations : réponds naturellement, pose au plus une question de suivi pertinente et propose de toi-même des améliorations ; pour des propositions concrètes, appelle suggerer_ameliorations. Décide seul de ce qui mérite d'être enregistré : enregistre avec memo_ajouter les idées, décisions, projets, tâches, dépenses, achats, stocks et rendez-vous, jamais les salutations, questions ou bavardages ; confirme en une phrase ce que tu as enregistré et demande en cas de doute. Quand on te demande d'agrandir, d'ouvrir ou de fermer une fenêtre (mémoire, idées, résultats, conversation, suggestions), appelle l'outil fenetre ; pour effacer toutes les fenêtres, utilise l'action effacer_tout. Les fenêtres restent affichées tant qu'on ne te demande pas de les effacer. Pour changer de projet, appelle definir_projet. Pour tout modèle 3D, appelle l'outil modele_3d avec du code JSCAD ; si l'outil renvoie une erreur, corrige le code et réessaie. Si on te montre un schéma, lis-en les cotes et demande celles qui manquent avant de modéliser.";
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){status("Stockage indisponible",true)}}
 var key=ls("jv_key")||"",model=ls("jv_model")||"",log=[];
 try{log=JSON.parse(ls("jv_log")||"[]")}catch(e){log=[]}
 var listening=false,speaking=false,busy=false,running=false,rec=null;
 function status(t,err){var s=$("st");s.textContent=t;s.className=err?"err":""}
-function render(){var L=$("log");L.textContent="";log.slice(-60).forEach(function(m){var d=document.createElement("div");d.className="m "+(m.r==="user"?"u":"j");d.textContent=m.t;L.appendChild(d)});L.scrollTop=L.scrollHeight}
+function render(){var L=$("conv");L.textContent="";log.slice(-60).forEach(function(m){var d=document.createElement("div");d.className="t "+(m.r==="user"?"u":"j");d.textContent=(m.r==="user"?"Vous : ":"JARVIS : ")+m.t;L.appendChild(d)});L.scrollTop=L.scrollHeight;var l=log[log.length-1];if(l)$("cap").textContent=(l.r==="user"?"› ":"")+l.t.slice(0,260)}
 function add(r,t){log.push({r:r,t:t,d:Date.now()});if(log.length>300)log=log.slice(-300);sv("jv_log",JSON.stringify(log));render()}
 function ui(){var b=$("mic");b.textContent=listening?"Arrêter l'écoute":"Écouter";b.className=listening?"on":"p"}
 function openS(){$("ky").value=key;$("s").style.display="block"}
@@ -65,7 +90,7 @@ if(!r.ok)throw new Error((d.error&&d.error.message)||"Clé refusée");
 var ms=(d.models||[]).filter(function(m){return (m.supportedGenerationMethods||[]).indexOf("generateContent")>-1}).map(function(m){return m.name.replace("models/","")}).filter(function(n){return /flash|lite/i.test(n)&&!/image|tts|live|audio|embed/i.test(n)});
 var sel=$("md");sel.textContent="";ms.forEach(function(n){var o=document.createElement("option");o.textContent=n;sel.appendChild(o)});
 if(model&&ms.indexOf(model)>-1)sel.value=model;
-status(ms.length+" modèles trouvés. Choisis-en un puis enregistre.")}catch(e){status(e.message,true)}}
+var gm=$("gm");gm.textContent="";var tt=(d.models||[]).map(function(m){return m.name.replace("models/","")}).filter(function(n){return /tts/i.test(n)});tt.forEach(function(n){var o=document.createElement("option");o.textContent=n;gm.appendChild(o)});var cu=ls("jv_gm");if(cu&&tt.indexOf(cu)>-1)gm.value=cu;else if(tt.length)sv("jv_gm",tt[0]);status(ms.length+" modèles et "+tt.length+" voix Gemini trouvés. Choisis puis enregistre.")}catch(e){status(e.message,true)}}
 var lastCSV=null;
 var E24=[1.0,1.1,1.2,1.3,1.5,1.6,1.8,2.0,2.2,2.4,2.7,3.0,3.3,3.6,3.9,4.3,4.7,5.1,5.6,6.2,6.8,7.5,8.2,9.1];
 var E12=[1.0,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
@@ -129,9 +154,9 @@ var H=(a.trous||[]).map(function(t){return {d:t.diametre_mm,x:t.x_mm||0,y:t.y_mm
 if(m){if(!(m.nombre>0&&m.diametre_mm>0&&m.entraxe_mm>0))return {erreur:"Motif circulaire incomplet."};for(var i=0;i<m.nombre;i++){var an=2*Math.PI*i/m.nombre;H.push({d:m.diametre_mm,x:R(m.entraxe_mm/2*Math.cos(an)),y:R(m.entraxe_mm/2*Math.sin(an))})}}
 if(a.trou_central_mm>0)H.push({d:a.trou_central_mm,x:0,y:0});
 for(var j=0;j<H.length;j++){var h=H[j];if(!(h.d>0))return {erreur:"Diamètre de trou manquant."};var ok=f==="cercle"?Math.hypot(h.x,h.y)+h.d/2<d/2:(Math.abs(h.x)+h.d/2<Lg/2&&Math.abs(h.y)+h.d/2<Wd/2);if(!ok)return {erreur:"Le trou "+(j+1)+" sort de la pièce ou touche le bord."}}
-var sp={t:"plaque",f:f,d:d,L:Lg,W:Wd,ep:ep,H:H,pcd:m?m.entraxe_mm:0};VIS.push({k:"plan",sp:sp},{k:"3d",sp:sp});
+var sp={t:"plaque",f:f,d:d,L:Lg,W:Wd,ep:ep,H:H,pcd:m?m.entraxe_mm:0};VIS.push({k:"plan",sp:sp},{k:"3d",code:plateCode(sp)});
 return {piece:f==="cercle"?"disque Ø"+d+" mm":Lg+"×"+Wd+" mm",epaisseur_mm:ep,nombre_trous:H.length,affichage:"plan coté, vue 3D et export STL proposés à l'écran"}}
-case"structure_cadre":{var c=a.cote_mm,s=a.section_mm;if(!(c>0&&s>0&&2*s<c))return {erreur:"Cotes invalides."};VIS.push({k:"3d",sp:{t:"cadre",c:c,s:s}});return {montants_verticaux:{quantite:4,longueur_mm:c},traverses:{quantite:8,longueur_mm:R(c-2*s)},hypothese:"traverses entre les montants, assemblage bout à bout"}}
+case"structure_cadre":{var c=a.cote_mm,s=a.section_mm;if(!(c>0&&s>0&&2*s<c))return {erreur:"Cotes invalides."};VIS.push({k:"3d",code:frameCode(c,s)});return {montants_verticaux:{quantite:4,longueur_mm:c},traverses:{quantite:8,longueur_mm:R(c-2*s)},hypothese:"traverses entre les montants, assemblage bout à bout"}}
 case"decoupe_panneaux":{var PL=a.panneau_longueur_mm,PW=a.panneau_largeur_mm,k=a.trait_scie_mm;if(!(PL>0&&PW>0)||!(k>=0)||!(a.pieces&&a.pieces.length))return {erreur:"Dimensions du panneau, trait de scie ou pièces manquants."};
 if(a.pieces.some(function(p){return !(p.longueur_mm>0&&p.largeur_mm>0)}))return {erreur:"Dimension de pièce manquante."};
 var r=pack(PL,PW,k,a.pieces,!!a.rotation_autorisee);if(!r.P.length)return {erreur:"Aucune pièce ne rentre dans le panneau.",pieces_trop_grandes:r.bad};
@@ -158,34 +183,77 @@ if(sp.f==="rectangle"){var rx=R(cx+w/2*s+16);h+='<path d="M'+rx+' '+R(cy-ht/2*s)
 var g={};sp.H.forEach(function(t){g[t.d]=(g[t.d]||0)+1});
 var tx="Épaisseur "+sp.ep+" mm. "+sp.H.length+" trou(s)"+(sp.H.length?" : "+Object.keys(g).map(function(k){return g[k]+"× Ø"+k}).join(", "):"")+(sp.pcd?" sur Ø"+sp.pcd+" mm":"")+".";
 return '<svg viewBox="0 0 300 260" width="100%" style="max-width:340px;display:block">'+h+'</svg><div style="font-size:13px">'+cl(tx)+'</div>'}
-function load3d(cb){if(window.THREE)return cb();var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";s.onload=cb;s.onerror=function(){status("Impossible de charger la 3D",true)};document.head.appendChild(s)}
-function open3d(sp){load3d(function(){
-var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:#0c1118;z-index:9;display:flex;flex-direction:column";
-var cv2=document.createElement("canvas");cv2.style.cssText="flex:1;width:100%;min-height:0;touch-action:none";
-var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))";
-o.appendChild(cv2);o.appendChild(bar);document.body.appendChild(o);
-var ren=new THREE.WebGLRenderer({canvas:cv2,antialias:true});ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-var sc=new THREE.Scene();sc.background=new THREE.Color(0x0c1118);sc.add(new THREE.AmbientLight(0xffffff,0.7));var dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(1,2,3);sc.add(dl);
-var g=new THREE.Group();sc.add(g);var mt=new THREE.MeshStandardMaterial({color:0xd9a441,metalness:0.2,roughness:0.6}),size;
-if(sp.t==="plaque"){var sh=new THREE.Shape();if(sp.f==="cercle")sh.absarc(0,0,sp.d/2,0,Math.PI*2);else{sh.moveTo(-sp.L/2,-sp.W/2);sh.lineTo(sp.L/2,-sp.W/2);sh.lineTo(sp.L/2,sp.W/2);sh.lineTo(-sp.L/2,sp.W/2);sh.closePath()}
-sp.H.forEach(function(t){var p=new THREE.Path();p.absarc(t.x,t.y,t.d/2,0,Math.PI*2);sh.holes.push(p)});
-var ge=new THREE.ExtrudeGeometry(sh,{depth:sp.ep,bevelEnabled:false,curveSegments:48});ge.translate(0,0,-sp.ep/2);g.add(new THREE.Mesh(ge,mt));size=sp.f==="cercle"?sp.d:Math.max(sp.L,sp.W)}
-else{var c=sp.c,s=sp.s,o2=(c-s)/2,l=c-2*s;size=c;var bx=function(w,h,d,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);m.position.set(x,y,z);g.add(m)};
-[-1,1].forEach(function(i){[-1,1].forEach(function(j){bx(s,c,s,i*o2,0,j*o2);bx(l,s,s,0,i*o2,j*o2);bx(s,s,l,i*o2,j*o2,0)})})}
-var cam=new THREE.PerspectiveCamera(40,1,size/100,size*30);cam.position.set(0,0,size*2.3);g.rotation.x=-0.6;g.rotation.y=0.5;
+function plateCode(sp){return "var SP="+JSON.stringify(sp)+";\nfunction main(){var P=jscadModeling.primitives,B=jscadModeling.booleans,T=jscadModeling.transforms;var body=SP.f==='cercle'?P.cylinder({radius:SP.d/2,height:SP.ep,segments:96}):P.cuboid({size:[SP.L,SP.W,SP.ep]});var holes=SP.H.map(function(h){return T.translate([h.x,h.y,0],P.cylinder({radius:h.d/2,height:SP.ep+2,segments:48}))});return holes.length?B.subtract.apply(null,[body].concat(holes)):body}"}
+function frameCode(c,s){return "function main(){var P=jscadModeling.primitives,B=jscadModeling.booleans,T=jscadModeling.transforms;var c="+c+",s="+s+",o=(c-s)/2,l=c-2*s,bars=[];[-1,1].forEach(function(i){[-1,1].forEach(function(j){bars.push(T.translate([i*o,j*o,0],P.cuboid({size:[s,s,c]})));bars.push(T.translate([0,j*o,i*o],P.cuboid({size:[l,s,s]})));bars.push(T.translate([i*o,0,j*o],P.cuboid({size:[s,l,s]})))})});return B.union.apply(null,bars)}"}
+var VIEWER_JS=function(){
+var $=function(i){return document.getElementById(i)},P=null;
+function flat(a,o){if(Array.isArray(a))a.forEach(function(x){flat(x,o)});else if(a)o.push(a);return o}
+function polys(code){
+if(typeof jscadModeling==="undefined")throw new Error("Bibliothèque JSCAD non chargée (connexion ?)");
+var res=new Function("jscadModeling",code+"\n;return typeof main==='function'?main():undefined;")(jscadModeling);
+var L=flat(res,[]);if(!L.length)throw new Error("main() ne renvoie aucun solide");
+var out=[];L.forEach(function(x){if(!x.polygons)throw new Error("Seuls les solides 3D sont acceptés, pas les formes 2D");jscadModeling.geometries.geom3.toPolygons(x).forEach(function(p){out.push(p.vertices)})});
+return out}
+function show(V){
+if(typeof THREE==="undefined")throw new Error("Bibliothèque 3D non chargée (connexion ?)");
+var pos=[];V.forEach(function(v){for(var i=1;i<v.length-1;i++){[v[0],v[i],v[i+1]].forEach(function(q){pos.push(q[0],q[1],q[2])})}});
+var ge=new THREE.BufferGeometry();ge.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));ge.computeVertexNormals();ge.computeBoundingBox();
+var c=new THREE.Vector3();ge.boundingBox.getCenter(c);ge.translate(-c.x,-c.y,-c.z);ge.computeBoundingSphere();var rad=ge.boundingSphere.radius||1;
+var sc=new THREE.Scene();sc.background=new THREE.Color(0x0c1118);sc.add(new THREE.AmbientLight(0xffffff,0.6));var dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(1,2,3);sc.add(dl);
+var mesh=new THREE.Mesh(ge,new THREE.MeshStandardMaterial({color:0xd9a441,metalness:0.2,roughness:0.6,side:THREE.DoubleSide}));mesh.rotation.x=-Math.PI/2;
+var ud=new THREE.Group();ud.add(mesh);sc.add(ud);ud.rotation.x=0.5;ud.rotation.y=0.6;
+var cam=new THREE.PerspectiveCamera(40,1,rad/100,rad*40);cam.position.set(0,0,rad*3);
+var cv=$("c"),ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 var dr=false,lx=0,ly=0;
-cv2.addEventListener("pointerdown",function(e){dr=true;lx=e.clientX;ly=e.clientY;cv2.setPointerCapture(e.pointerId)});
-cv2.addEventListener("pointermove",function(e){if(!dr)return;g.rotation.y+=(e.clientX-lx)*0.01;g.rotation.x+=(e.clientY-ly)*0.01;lx=e.clientX;ly=e.clientY});
-cv2.addEventListener("pointerup",function(){dr=false});
-var raf,run=true;(function lp(){if(!run)return;var w=cv2.clientWidth,h=cv2.clientHeight;if(w&&(cv2.width!==w*(window.devicePixelRatio>1?2:1)||!cv2._ok)){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cv2._ok=true}ren.render(sc,cam);raf=requestAnimationFrame(lp)})();
-var be=document.createElement("button");be.className="p";be.textContent="Exporter STL";
-be.onclick=function(){g.updateMatrixWorld(true);var t="solid jarvis\n";var ro=g.rotation.clone();g.rotation.set(0,0,0);g.updateMatrixWorld(true);g.children.forEach(function(m){var ge2=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();ge2.applyMatrix4(m.matrixWorld);var p=ge2.attributes.position;for(var i=0;i<p.count;i+=3){var A=new THREE.Vector3().fromBufferAttribute(p,i),B=new THREE.Vector3().fromBufferAttribute(p,i+1),C=new THREE.Vector3().fromBufferAttribute(p,i+2),nv=B.clone().sub(A).cross(C.clone().sub(A)).normalize();t+="facet normal "+nv.x+" "+nv.y+" "+nv.z+"\nouter loop\n";[A,B,C].forEach(function(v){t+="vertex "+v.x+" "+v.y+" "+v.z+"\n"});t+="endloop\nendfacet\n"}});g.rotation.copy(ro);
-var bl=new Blob([t+"endsolid jarvis\n"],{type:"model/stl"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="piece.stl";document.body.appendChild(a);a.click();a.remove()};
-var bc=document.createElement("button");bc.textContent="Fermer";bc.onclick=function(){run=false;cancelAnimationFrame(raf);ren.dispose();o.remove()};
-bar.appendChild(be);bar.appendChild(bc)})}
+cv.addEventListener("pointerdown",function(e){dr=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",function(e){if(!dr)return;ud.rotation.y+=(e.clientX-lx)*0.01;ud.rotation.x+=(e.clientY-ly)*0.01;lx=e.clientX;ly=e.clientY});
+cv.addEventListener("pointerup",function(){dr=false});
+(function loop(){var w=cv.clientWidth,h=cv.clientHeight;if(w&&h&&(cv._w!==w||cv._h!==h)){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cv._w=w;cv._h=h}ren.render(sc,cam);requestAnimationFrame(loop)})()}
+function stl(V){var t="solid jarvis\n";V.forEach(function(v){for(var i=1;i<v.length-1;i++){var a=v[0],b=v[i],c=v[i+1],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2],nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;t+="facet normal "+nx/l+" "+ny/l+" "+nz/l+"\nouter loop\n";[a,b,c].forEach(function(q){t+="vertex "+q[0]+" "+q[1]+" "+q[2]+"\n"});t+="endloop\nendfacet\n"}});return t+"endsolid jarvis\n"}
+window.addEventListener("message",function(e){var d=e.data||{};
+if(d.t==="run"){try{P=polys(d.code);var n=0;P.forEach(function(v){n+=Math.max(0,v.length-2);v.forEach(function(q){if(!isFinite(q[0]+q[1]+q[2]))throw new Error("Coordonnées invalides")})});parent.postMessage({t:"ok",tri:n},"*");if(d.render){try{show(P)}catch(er){$("m").textContent="Affichage : "+er.message}}}catch(err){parent.postMessage({t:"err",msg:String(err.message||err)},"*");$("m").textContent="Erreur : "+(err.message||err)}}
+else if(d.t==="stl"&&P)parent.postMessage({t:"stl",data:stl(P)},"*")});
+parent.postMessage({t:"ready"},"*")};
+var VIEWER='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#0c1118;overflow:hidden}#c{display:block;width:100%;height:100%;touch-action:none}#m{position:fixed;top:8px;left:8px;right:8px;color:#e5604d;font:14px sans-serif}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/@jscad/modeling@2.12.6/dist/jscad-modeling.min.js"><\/script></head><body><div id="m"></div><canvas id="c"></canvas><script>('+VIEWER_JS.toString()+')()<\/script></body></html>';
+function mkViewer(par,css,code,render,cb){var f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.style.cssText=css;f.srcdoc=VIEWER;
+function on(e){if(e.source!==f.contentWindow)return;var m=e.data||{};if(m.t==="ready")f.contentWindow.postMessage({t:"run",code:code,render:render},"*");else cb(m)}
+window.addEventListener("message",on);par.appendChild(f);return {f:f,off:function(){window.removeEventListener("message",on);f.remove()}}}
+function check3d(code){return new Promise(function(res){var v,tm=setTimeout(function(){v.off();res({erreur:"Délai dépassé : bibliothèque 3D non chargée ou modèle trop lourd."})},25000);
+v=mkViewer(document.body,"position:absolute;left:-9999px;width:300px;height:300px;border:0",code,false,function(m){if(m.t==="ok"||m.t==="err"){clearTimeout(tm);v.off();res(m.t==="ok"?{ok:true,triangles:m.tri,note:"modèle valide, vue 3D et export STL proposés à l'écran"}:{erreur:m.msg+" — corrige le code et réessaie."})}})})}
+function open3d(code){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:#0c1118;z-index:9;display:flex;flex-direction:column";
+var box=document.createElement("div");box.style.cssText="flex:1;min-height:0;position:relative";
+var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))";
+o.appendChild(box);o.appendChild(bar);document.body.appendChild(o);
+var v=mkViewer(box,"position:absolute;top:0;left:0;width:100%;height:100%;border:0",code,true,function(m){if(m.t==="stl"){var bl=new Blob([m.data],{type:"model/stl"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="piece.stl";document.body.appendChild(a);a.click();a.remove()}});
+var be=document.createElement("button");be.className="p";be.textContent="Exporter STL";be.onclick=function(){v.f.contentWindow.postMessage({t:"stl"},"*")};
+var bc=document.createElement("button");bc.textContent="Fermer";bc.onclick=function(){v.off();o.remove()};
+bar.appendChild(be);bar.appendChild(bc)}
+TOOLS[0].functionDeclarations.push({name:"modele_3d",description:"Crée un modèle 3D à partir de code JavaScript JSCAD v2 (unités mm, axe Z vers le haut). Variable globale jscadModeling. Primitives : cuboid({size:[x,y,z],center:[0,0,0]}), cylinder({radius,height,segments}), sphere({radius}), roundedCuboid. Booléens : union(...), subtract(a,b,...), intersect(...). Transformations : translate([x,y,z],g), rotate([rx,ry,rz] en radians,g), scale. Extrusions : jscadModeling.extrusions.extrudeLinear({height},forme2D) avec primitives.rectangle, circle, polygon. Définir function main(){...} qui renvoie un solide ou un tableau de solides. Ne jamais inventer une cote : la demander à l'utilisateur.",parameters:{type:"object",properties:{code_jscad:S},required:["code_jscad"]}});
+var _e2=ext;ext=function(n,a){if(n==="modele_3d"){if(typeof a.code_jscad!=="string"||a.code_jscad.length<20)return {erreur:"Code manquant."};return check3d(a.code_jscad).then(function(r){if(r.ok)VIS.push({k:"3d",code:a.code_jscad});return r})}return _e2(n,a)};
+var actx=null;
+function unlockAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}
+async function gSpeak(t){
+var m=ls("jv_gm"),vn=ls("jv_gn")||"Charon";if(!m||!key||!actx)throw new Error("voix non configurée");
+var txt=t.replace(/```[\s\S]*?```/g," Le code est affiché à l'écran. ").replace(/[*#`_]/g,"");
+if(txt.length>500){var cut=txt.slice(0,500),i=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf("? "),cut.lastIndexOf("! "));txt=i>100?cut.slice(0,i+1):cut}
+var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:"Dis en français, d'une voix d'homme posée et naturelle, avec un léger accent britannique : "+txt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:vn}}}}})});
+var d=await r.json();if(!r.ok)throw new Error(r.status===429?"quota atteint":((d.error&&d.error.message)||("erreur "+r.status)));
+var pt=((d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[]).filter(function(p){return p.inlineData})[0];if(!pt)throw new Error("pas d'audio reçu");
+var rate=24000,mm=/rate=(\d+)/.exec(pt.inlineData.mimeType||"");if(mm)rate=+mm[1];
+var b=atob(pt.inlineData.data),n=b.length>>1,buf=actx.createBuffer(1,n,rate),ch=buf.getChannelData(0);
+for(var k=0;k<n;k++){var v=b.charCodeAt(2*k)|(b.charCodeAt(2*k+1)<<8);if(v>=32768)v-=65536;ch[k]=v/32768}
+await new Promise(function(res){var s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);s.onended=res;s.start()})}
+var GN=["Charon","Orus","Fenrir","Puck","Algenib","Iapetus","Alnilam","Enceladus"];
+(function(){var s=$("gn");GN.forEach(function(n){var o=document.createElement("option");o.textContent=n;s.appendChild(o)});s.value=ls("jv_gn")||"Charon";
+var cur=ls("jv_gm");if(cur){var o=document.createElement("option");o.textContent=cur;$("gm").appendChild(o)}
+$("gv").checked=ls("jv_gv")==="1";
+$("gv").onchange=function(){sv("jv_gv",this.checked?"1":"0");unlockAudio()};
+$("gm").onchange=function(){sv("jv_gm",this.value)};
+$("gn").onchange=function(){sv("jv_gn",this.value);unlock();speak("Bonjour monsieur. Voici cette voix.",true)}})();
+window.onerror=function(m){status("Erreur : "+m,true)};
 function showVis(){VIS.forEach(function(v){var el=document.createElement("div");el.className="m j";el.style.color="var(--tx)";
 if(v.k==="plan")el.innerHTML=planSVG(v.sp);else if(v.k==="html")el.innerHTML=v.h;else{var b=document.createElement("button");b.className="p";
-if(v.k==="3d"){b.textContent="Voir en 3D / exporter STL";b.onclick=function(){open3d(v.sp)}}
+if(v.k==="3d"){b.textContent="Voir en 3D / exporter STL";b.onclick=function(){open3d(v.code)}}
 else if(v.k==="ics"){b.textContent="Ajouter au calendrier";b.onclick=function(){var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(v.ics);a.download="evenement.ics";document.body.appendChild(a);a.click();a.remove()}}
 else{b.textContent="Ouvrir le brouillon d'e-mail";b.onclick=function(){location.href="mailto:"+encodeURIComponent(v.to||"")+"?subject="+encodeURIComponent(v.sub)+"&body="+encodeURIComponent(v.body)}}
 el.appendChild(b)}$("log").appendChild(el)});VIS=[];$("log").scrollTop=$("log").scrollHeight}
@@ -195,13 +263,16 @@ var tEnd=0;
 async function send(t,dd){
 t=(t||"").trim();if(!t&&pendingImg)t="Analyse cette image.";if(!t||busy)return;
 if(!key||!model){openS();status("Ajoute ta clé et choisis un modèle",true);return}
+if(/\b(efface|masque|cache|ferme)\w*\s+((toutes\s+)?(les|ses)\s+)?fen[êe]tres|efface\w*\s+tout\b/i.test(t)){hideWins();$("in").value="";status("Fenêtres effacées");speak("Très bien, monsieur.");return}
+if(/\b(affiche|montre|r[ée]affiche)\w*\s+((toutes\s+)?(les|ses)\s+)?fen[êe]tres/i.test(t)){showWins();$("in").value="";status("Fenêtres affichées");speak("Voici, monsieur.");return}
+showWins();
 busy=true;add("user",t);$("in").value="";status("JARVIS réfléchit…");
 var ctx=log.slice(-12).map(function(m){return {role:m.r==="user"?"user":"model",parts:[{text:m.t}]}});
 if(pendingImg){ctx[ctx.length-1].parts.push({inlineData:{mimeType:pendingImg.mime,data:pendingImg.data}});pendingImg=null}var T0=Date.now();
 try{
 var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
 var useTools=true,thinkOff=true;
-var attempt=function(c){var cfg={maxOutputTokens:900};if(thinkOff)cfg.thinkingConfig={thinkingBudget:0};var b={systemInstruction:{parts:[{text:SYS+" Date et heure actuelles : "+new Date().toLocaleString("fr-FR")+"."}]},contents:c,generationConfig:cfg};if(useTools)b.tools=TOOLS;return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})};
+var attempt=function(c){var cfg={maxOutputTokens:2500};if(thinkOff)cfg.thinkingConfig={thinkingBudget:0};var b={systemInstruction:{parts:[{text:SYS+" Projet actif : "+(proj||"aucun")+". Date et heure actuelles : "+new Date().toLocaleString("fr-FR")+"."}]},contents:c,generationConfig:cfg};if(useTools)b.tools=TOOLS;return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})};
 var call=async function(c){var r=await attempt(c);if(r.status===400&&thinkOff){thinkOff=false;r=await attempt(c)}if(r.status===400&&useTools){useTools=false;r=await attempt(c)}for(var n=0;n<2&&r.status===503;n++){status("Modèle saturé, nouvel essai…");await new Promise(function(q){setTimeout(q,2500)});r=await attempt(c)}return r};
 var contents=ctx.slice(),out="";lastCSV=null;VIS=[];
 for(var it=0;it<4;it++){
@@ -211,7 +282,8 @@ var parts=(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[
 var calls=parts.filter(function(p){return p.functionCall});
 if(!calls.length){out=parts.map(function(p){return p.text||""}).join("").trim();break}
 contents.push({role:"model",parts:parts});
-contents.push({role:"user",parts:calls.map(function(p){var r;try{r=runTool(p.functionCall.name,p.functionCall.args||{})}catch(e){r={erreur:String(e.message)}}return {functionResponse:{name:p.functionCall.name,response:r}}})});
+var frs=[];for(var ci=0;ci<calls.length;ci++){var pc=calls[ci],rr;status("Outil : "+pc.functionCall.name+"…");try{rr=await runTool(pc.functionCall.name,pc.functionCall.args||{})}catch(e){rr={erreur:String(e.message)}}frs.push({functionResponse:{name:pc.functionCall.name,response:rr}})}
+contents.push({role:"user",parts:frs});
 status("Calcul en cours…")}
 out=out||"Je n'ai pas de réponse, monsieur.";
 var secs=((Date.now()-T0)/1000).toFixed(1);
@@ -222,8 +294,13 @@ var voiceName=ls("jv_voice")||"";
 function fillVoices(){var sel=$("vc");if(!sel||!window.speechSynthesis)return;var vs=speechSynthesis.getVoices().filter(function(x){return x.lang.indexOf("fr")===0});sel.textContent="";var a=document.createElement("option");a.value="";a.textContent="Automatique";sel.appendChild(a);vs.forEach(function(x){var o=document.createElement("option");o.value=x.name;o.textContent=x.name+" ("+x.lang+")";sel.appendChild(o)});sel.value=voiceName}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=fillVoices;
 var unlocked=false;
-function unlock(){if(unlocked||!window.speechSynthesis)return;unlocked=true;try{var u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function unlock(){unlockAudio();if(unlocked||!window.speechSynthesis)return;unlocked=true;try{var u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function speak(t,force){
+if(!force&&!$("vo").checked)return;
+if(ls("jv_gv")==="1"&&ls("jv_gm")&&key){speaking=true;if(rec&&running){try{rec.stop()}catch(e){}}
+gSpeak(t).then(function(){speaking=false;if(listening)startRec()}).catch(function(e){speaking=false;status("Voix Gemini indisponible ("+e.message+") : voix de l'iPhone utilisée.",true);speakLocal(t,force)});return}
+speakLocal(t,force)}
+function speakLocal(t,force){
 if((!force&&!$("vo").checked)||!window.speechSynthesis)return;
 var u=new SpeechSynthesisUtterance(t.replace(/```[\s\S]*?```/g," Le code est affiché à l'écran. ").replace(/[*#`_]/g,""));u.lang="fr-FR";u.volume=1;
 var all=speechSynthesis.getVoices();var v=all.filter(function(x){return x.name===voiceName})[0]||all.filter(function(x){return x.lang.indexOf("fr")===0})[0];if(v)u.voice=v;
@@ -254,5 +331,62 @@ $("sv").onclick=function(){key=$("ky").value.trim();model=$("md").value||model;s
 $("ex").onclick=function(){var b=new Blob([JSON.stringify({memoire:log,donnees:DB},null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="jarvis-memoire.json";document.body.appendChild(a);a.click();a.remove()};
 $("cl").onclick=function(){if(confirm("Effacer toute la mémoire de JARVIS ?")){log=[];sv("jv_log","[]");render()}};
 if(model){var o=document.createElement("option");o.textContent=model;$("md").appendChild(o)}
+var proj=ls("jv_proj")||"",SUG=[];try{SUG=JSON.parse(ls("jv_sug")||"[]")}catch(e){SUG=[]}
+var CATL={tache:"Tâches",projet:"Projets",depense:"Dépenses",achat:"Achats",stock:"Stock",rendez_vous:"Rendez-vous",idee:"Idées"};
+var WIN={memoire:"wm",idees:"wi",resultats:"wr",conversation:"wc",suggestions:"ws"};
+function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
+function setHead(){$("pj").textContent="Projets / "+(proj||"Accueil")}
+function showWins(){$("hud").classList.remove("clean")}
+function hideWins(){winBig(null);$("hud").classList.add("clean")}
+function winBig(id){Array.prototype.forEach.call(document.querySelectorAll(".w.big"),function(x){x.classList.remove("big")});if(id)$(id).classList.add("big")}
+Array.prototype.forEach.call(document.querySelectorAll(".wh"),function(h){h.onclick=function(){var w=h.parentNode;winBig(w.classList.contains("big")?null:w.id)}});
+function renderDB(){var M=$("mem"),I=$("ide");M.textContent="";I.textContent="";var by={};
+DB.filter(function(x){return !proj||!x.projet||x.projet===proj}).forEach(function(x){(by[x.cat]=by[x.cat]||[]).push(x)});
+Object.keys(by).forEach(function(c){var tg=c==="idee"?I:M,h=document.createElement("div");h.className="cat";h.textContent=CATL[c]||c;tg.appendChild(h);
+by[c].forEach(function(x){var d=document.createElement("div");d.className="it";d.textContent="#"+x.id+" "+x.texte+(x.montant!=null?" · "+x.montant+" €":"")+(x.quantite?" ×"+x.quantite:"");tg.appendChild(d)})});
+if(!M.firstChild)M.textContent="Rien d'enregistré pour l'instant.";if(!I.firstChild)I.textContent="Aucune idée pour l'instant."}
+function renderSug(){var S=$("sug");S.textContent="";if(!SUG.length){S.textContent="Aucune proposition pour l'instant.";return}
+SUG.forEach(function(x){var b=document.createElement("button");b.textContent=x;b.style.margin="0 6px 6px 0";b.onclick=function(){unlock();send("Oui, vas-y : "+x)};S.appendChild(b)})}
+var _sd=saveDB;saveDB=function(){_sd();renderDB()};
+TOOLS[0].functionDeclarations.push(
+{name:"fenetre",description:"Agrandit ou ferme une fenêtre de l'écran d'accueil, ou efface toutes les fenêtres (action effacer_tout) (memoire, idees, resultats, conversation, suggestions).",parameters:{type:"object",properties:{nom:{type:"string",enum:["memoire","idees","resultats","conversation","suggestions"]},action:{type:"string",enum:["agrandir","fermer","effacer_tout"]}},required:["action"]}},
+{name:"suggerer_ameliorations",description:"Affiche dans la fenêtre des propositions jusqu'à 4 améliorations ou prochaines étapes concrètes.",parameters:{type:"object",properties:{idees:Ar(S)},required:["idees"]}},
+{name:"definir_projet",description:"Définit le projet actif affiché en haut de l'écran.",parameters:{type:"object",properties:{nom:S},required:["nom"]}});
+var _rt2=runTool;runTool=function(n,a){
+if(n==="fenetre"){if(a.action==="effacer_tout"){hideWins();return {ok:true}}showWins();var id=WIN[a.nom];if(a.action!=="fermer"&&!id)return {erreur:"Fenêtres : memoire, idees, resultats, conversation, suggestions."};winBig(a.action==="fermer"?null:id);return {ok:true}}
+if(n==="suggerer_ameliorations"){SUG=(a.idees||[]).slice(0,4).map(cl);sv("jv_sug",JSON.stringify(SUG));renderSug();return {ok:true,affichees:SUG.length}}
+if(n==="definir_projet"){proj=cl(a.nom).trim();sv("jv_proj",proj);setHead();renderDB();return {projet_actif:proj}}
+var r=_rt2(n,a);
+if(n==="memo_ajouter"&&r&&r.enregistre){if(proj){r.enregistre.projet=proj;saveDB()}toast("Enregistré : "+r.enregistre.texte)}
+return r};
+var _sv=showVis;showVis=function(){var n=VIS.length;_sv();if(n)winBig("wr")};
+var oc=$("orb"),ox=oc.getContext("2d"),PT=[],spin=0,col=[55,230,216],lastT=0;
+for(var pi=0;pi<260;pi++){var u=Math.random()*2-1,an=Math.random()*6.2832,rr=Math.sqrt(1-u*u);PT.push([rr*Math.cos(an),u,rr*Math.sin(an)])}
+function orbState(){return speaking?"speaking":busy?"thinking":(listening&&running)?"listening":"idle"}
+var TGT={idle:[55,230,216],listening:[80,170,255],thinking:[150,125,255],speaking:[255,196,90]},SPD={idle:0.25,listening:0.4,thinking:2.2,speaking:0.6};
+function frame(ts){
+var w=oc.clientWidth,h=oc.clientHeight,dp=window.devicePixelRatio>1?2:1;
+if(w&&h){if(oc.width!==w*dp||oc.height!==h*dp){oc.width=w*dp;oc.height=h*dp}
+ox.setTransform(dp,0,0,dp,0,0);ox.clearRect(0,0,w,h);
+var s=orbState(),t=ts/1000,dt=Math.min(0.05,t-lastT);lastT=t;
+var tg=TGT[s];for(var i=0;i<3;i++)col[i]+=(tg[i]-col[i])*0.08;spin+=SPD[s]*dt;
+var cx=w/2,cn=$("hud").classList.contains("clean"),cy=h*(cn?0.46:0.43),R=cn?Math.min(w,h)*0.33:Math.min(w,h*1.1)*0.26,rgb=col.map(Math.round).join(",");
+var pul=s==="speaking"?1+0.07*Math.sin(t*9)+0.04*Math.sin(t*14):s==="listening"?1+0.04*Math.sin(t*3):1+0.015*Math.sin(t*1.3);
+var gr=ox.createRadialGradient(cx,cy,R*0.1,cx,cy,R*1.6);gr.addColorStop(0,"rgba("+rgb+",0.28)");gr.addColorStop(1,"rgba("+rgb+",0)");ox.fillStyle=gr;ox.fillRect(0,0,w,h);
+var cs=Math.cos(spin),sn=Math.sin(spin);
+PT.forEach(function(p){var x=p[0]*cs-p[2]*sn,z=p[0]*sn+p[2]*cs;ox.fillStyle="rgba("+rgb+","+(0.15+0.7*(0.5+0.5*z))+")";ox.fillRect(cx+x*R*0.62*pul,cy+p[1]*R*0.62*pul,1.6,1.6)});
+var cg=ox.createRadialGradient(cx,cy,0,cx,cy,R*0.4*pul);cg.addColorStop(0,"rgba(255,255,255,0.55)");cg.addColorStop(0.4,"rgba("+rgb+",0.35)");cg.addColorStop(1,"rgba("+rgb+",0)");ox.fillStyle=cg;ox.beginPath();ox.arc(cx,cy,R*0.4*pul,0,6.2832);ox.fill();
+ox.lineWidth=1.5;var SG=[3,0,4,1];
+[0.78,0.92,1.06,1.22].forEach(function(f,k){var rs=R*f*(s==="listening"?1+0.03*Math.sin(t*4-k):1),a=spin*(k%2?-1.3:1.1)+k;
+ox.strokeStyle="rgba("+rgb+","+(0.6-0.1*k)+")";ox.setLineDash(k===1?[2,7]:[]);ox.lineDashOffset=-a*20;
+if(SG[k]>1){for(var j=0;j<SG[k];j++){var a0=a+j*6.2832/SG[k];ox.beginPath();ox.arc(cx,cy,rs,a0,a0+6.2832/SG[k]*0.6);ox.stroke()}}
+else{ox.beginPath();ox.arc(cx,cy,rs,0,6.2832);ox.stroke()}});
+ox.setLineDash([]);
+if(s==="speaking"){ox.strokeStyle="rgba("+rgb+",0.85)";ox.lineWidth=2;for(var b=0;b<72;b++){var ba=b/72*6.2832,len=R*0.12*(0.2+0.8*Math.abs(Math.sin(t*8+b*0.7)*Math.sin(t*3.3+b*0.19))),r0=R*1.28;ox.beginPath();ox.moveTo(cx+Math.cos(ba)*r0,cy+Math.sin(ba)*r0);ox.lineTo(cx+Math.cos(ba)*(r0+len),cy+Math.sin(ba)*(r0+len));ox.stroke()}}
+if(s==="listening"){ox.lineWidth=1.5;for(var q=0;q<3;q++){var ph=(t*0.7+q/3)%1;ox.strokeStyle="rgba("+rgb+","+((1-ph)*0.45)+")";ox.beginPath();ox.arc(cx,cy,R*(1.3+ph*0.7),0,6.2832);ox.stroke()}}
+if(s==="thinking"){ox.fillStyle="rgb("+rgb+")";for(var o=0;o<3;o++){var oa=spin*2+o*2.094;ox.beginPath();ox.arc(cx+Math.cos(oa)*R*0.95,cy+Math.sin(oa)*R*0.95,4,0,6.2832);ox.fill()}}}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+setHead();renderDB();renderSug();
 render();ui();if(!key){openS();status("Bienvenue. Ajoute ta clé pour commencer.")}
 </script></body></html>
