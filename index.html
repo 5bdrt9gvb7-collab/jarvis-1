@@ -28,8 +28,10 @@ body{background:#050b12 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .t{margin:3px 0}.t.u{color:var(--mut)}.t.j{color:var(--tx)}
 .m{padding:6px 8px;margin:6px 0;border-radius:8px;background:rgba(0,0,0,.25)}.j{border-left:3px solid var(--gold)}
 #foot{grid-column:1/4;display:flex;flex-direction:column;gap:4px}
-#cap{min-height:18px;text-align:center;color:var(--tx);font-size:13px;max-height:3.9em;overflow:hidden}
-#bar{display:flex;gap:6px}
+#cap{padding:0 52px;min-height:18px;text-align:center;color:var(--tx);font-size:13px;max-height:3.9em;overflow:hidden}
+#bar{display:none;gap:6px}
+#bar.open{display:flex;margin-right:46px}
+#tg{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));width:38px;height:38px;padding:0;z-index:3;font-size:16px;border-radius:8px;border:1px solid var(--cy);background:var(--panel);color:var(--cy)}
 #in{flex:1;min-width:0;font-size:16px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx)}
 button{font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx)}
 button.p{background:var(--cy);color:#02181a;border-color:var(--cy);font-weight:600}
@@ -55,6 +57,7 @@ button.on{background:var(--red);border-color:var(--red);color:#fff}
 <div class="col"><div class="w" id="wm"><div class="wh">Mémoire</div><div class="wb" id="mem"></div></div><div class="w" id="wi"><div class="wh">Idées</div><div class="wb" id="ide"></div></div></div>
 <div id="mid"><canvas id="orb"></canvas><div class="w" id="ws"><div class="wh">Propositions de JARVIS</div><div class="wb" id="sug"></div></div></div>
 <div class="col"><div class="w" id="wr"><div class="wh">Résultats</div><div class="wb" id="log"></div></div><div class="w" id="wc"><div class="wh">Conversation</div><div class="wb" id="conv"></div></div></div>
+<button id="tg" aria-label="Menu">▲</button>
 <div id="foot"><div id="cap"></div><div id="bar"><button id="mic" class="p">Écouter</button><button id="ph">Photo</button><input type="file" id="pf" accept="image/*" hidden><input id="in" placeholder="Écris ou dicte ta demande" autocomplete="off"><button id="go" class="p">Envoyer</button></div></div>
 </div>
 <div id="s">
@@ -387,6 +390,7 @@ if(s==="listening"){ox.lineWidth=1.5;for(var q=0;q<3;q++){var ph=(t*0.7+q/3)%1;o
 if(s==="thinking"){ox.fillStyle="rgb("+rgb+")";for(var o=0;o<3;o++){var oa=spin*2+o*2.094;ox.beginPath();ox.arc(cx+Math.cos(oa)*R*0.95,cy+Math.sin(oa)*R*0.95,4,0,6.2832);ox.fill()}}}
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+$("tg").onclick=function(){var o=$("bar").classList.toggle("open");this.textContent=o?"▼":"▲"};
 setHead();renderDB();renderSug();
 render();ui();if(!key){openS();status("Bienvenue. Ajoute ta clé pour commencer.")}
 </script></body></html>
