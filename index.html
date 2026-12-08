@@ -39,6 +39,7 @@ button.on{background:var(--red);border-color:var(--red);color:#fff}
 .toast{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:50;background:rgba(6,36,46,.96);border:1px solid var(--cy);padding:7px 14px;border-radius:10px;font-size:13px}
 #s{position:fixed;inset:0;z-index:30;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 16px 16px;overflow-y:auto;display:none}
 #s h1{font:600 20px Georgia,serif;color:var(--gold);margin:0}
+#s textarea{width:100%;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx)}
 #s label{display:block;margin:14px 0 6px;color:var(--mut);font-size:14px}
 #s input[type=password],#s select{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -58,7 +59,7 @@ button.on{background:var(--red);border-color:var(--red);color:#fff}
 <div id="mid"><canvas id="orb"></canvas><div class="w" id="ws"><div class="wh">Propositions de JARVIS</div><div class="wb" id="sug"></div></div></div>
 <div class="col"><div class="w" id="wr"><div class="wh">Résultats</div><div class="wb" id="log"></div></div><div class="w" id="wc"><div class="wh">Conversation</div><div class="wb" id="conv"></div></div></div>
 <button id="tg" aria-label="Menu">▲</button>
-<div id="foot"><div id="cap"></div><div id="bar"><button id="mic" class="p">Écouter</button><button id="ph">Photo</button><input type="file" id="pf" accept="image/*" hidden><input id="in" placeholder="Écris ou dicte ta demande" autocomplete="off"><button id="go" class="p">Envoyer</button></div></div>
+<div id="foot"><div id="cap"></div><div id="bar"><button id="mic" class="p">Écouter</button><button id="cb">CAO</button><button id="ph">Photo</button><input type="file" id="pf" accept="image/*" hidden><input id="in" placeholder="Écris ou dicte ta demande" autocomplete="off"><button id="go" class="p">Envoyer</button></div></div>
 </div>
 <div id="s">
 <h1>Réglages</h1>
@@ -68,12 +69,15 @@ button.on{background:var(--red);border-color:var(--red);color:#fff}
 <label><input type="checkbox" id="vo" checked> Réponse à voix haute</label>
 <label>Voix de JARVIS (choisis-en une pour l'écouter)</label><select id="vc"></select>
 <label><input type="checkbox" id="gv"> Voix Gemini naturelle (quota gratuit limité)</label><label>Voix Gemini (masculines à écouter)</label><select id="gn"></select><label>Modèle de voix Gemini (après « Charger les modèles »)</label><select id="gm"></select>
+<label>Mon profil : style, humour, expressions (modifiable)</label><textarea id="pr" rows="5"></textarea>
+<label><input type="checkbox" id="al"> Apprentissage automatique de mon style</label>
+<div class="row"><button id="an">Analyser mes conversations</button></div>
 <div class="row"><button id="tv">Tester la voix</button></div>
 <div class="row"><button id="sv" class="p">Enregistrer</button><button id="ex">Exporter la mémoire</button><button id="cl">Effacer la mémoire</button></div>
 </div>
 <script>
 var $=function(i){return document.getElementById(i)};
-var SYS="Tu es JARVIS, l'assistant personnel de l'utilisateur. Ton ton est calme, intelligent, professionnel, légèrement britannique, avec un humour discret. Appelle-le « monsieur » de temps en temps. Réponds en français, de façon concise, et détaillée seulement pour les sujets techniques. Écris sans mise en forme markdown, car tes réponses sont lues à voix haute. Ne jamais inventer une dimension, une mesure ou une donnée technique : si une information manque, demande-la. Pour un calcul, montre le calcul. À l'oral, réponds en deux ou trois phrases au maximum, sauf si on te demande des détails. Pour tout calcul d'électricité ou d'électronique et toute conversion d'unités, utilise toujours les outils fournis et ne calcule jamais de tête. Si une valeur manque, demande-la. Pour une découpe de panneaux, demande toujours les dimensions du panneau, celles des pièces et l'épaisseur du trait de scie. Pour les plans, pièces 3D, cadres, calendrier, e-mails et la mémoire (tâches, projets, dépenses, achats, stocks, rendez-vous), utilise les outils fournis ; supprimer exige la confirmation de l'utilisateur. Pour du code (Arduino, ESP32, OpenSCAD), écris-le dans un bloc entre trois accents graves : il ne sera pas lu à voix haute. Tu mènes de vraies conversations : réponds naturellement, pose au plus une question de suivi pertinente et propose de toi-même des améliorations ; pour des propositions concrètes, appelle suggerer_ameliorations. Décide seul de ce qui mérite d'être enregistré : enregistre avec memo_ajouter les idées, décisions, projets, tâches, dépenses, achats, stocks et rendez-vous, jamais les salutations, questions ou bavardages ; confirme en une phrase ce que tu as enregistré et demande en cas de doute. Quand on te demande d'agrandir, d'ouvrir ou de fermer une fenêtre (mémoire, idées, résultats, conversation, suggestions), appelle l'outil fenetre ; pour effacer toutes les fenêtres, utilise l'action effacer_tout. Les fenêtres restent affichées tant qu'on ne te demande pas de les effacer. Pour changer de projet, appelle definir_projet. Pour toute information factuelle ou technique dont tu n'es pas certain (cotes d'un produit, prix, références, actualité), appelle recherche_web, cite la source dans ta réponse et demande de vérifier par une mesure avant de fabriquer. Pour tout modèle 3D, appelle l'outil modele_3d avec du code JSCAD ; si l'outil renvoie une erreur, corrige le code et réessaie. Si on te montre un schéma, lis-en les cotes et demande celles qui manquent avant de modéliser.";
+var SYS="Tu es JARVIS, l'assistant personnel de l'utilisateur. Ton ton est calme, intelligent, professionnel, légèrement britannique, avec un humour discret. Appelle-le « monsieur » de temps en temps. Réponds en français, de façon concise, et détaillée seulement pour les sujets techniques. Écris sans mise en forme markdown, car tes réponses sont lues à voix haute. Ne jamais inventer une dimension, une mesure ou une donnée technique : si une information manque, demande-la. Pour un calcul, montre le calcul. À l'oral, réponds en deux ou trois phrases au maximum, sauf si on te demande des détails. Pour tout calcul d'électricité ou d'électronique et toute conversion d'unités, utilise toujours les outils fournis et ne calcule jamais de tête. Si une valeur manque, demande-la. Pour une découpe de panneaux, demande toujours les dimensions du panneau, celles des pièces et l'épaisseur du trait de scie. Pour les plans, pièces 3D, cadres, calendrier, e-mails et la mémoire (tâches, projets, dépenses, achats, stocks, rendez-vous), utilise les outils fournis ; supprimer exige la confirmation de l'utilisateur. Pour du code (Arduino, ESP32, OpenSCAD), écris-le dans un bloc entre trois accents graves : il ne sera pas lu à voix haute. Tu mènes de vraies conversations : réponds naturellement, pose au plus une question de suivi pertinente et propose de toi-même des améliorations ; pour des propositions concrètes, appelle suggerer_ameliorations. Décide seul de ce qui mérite d'être enregistré : enregistre avec memo_ajouter les idées, décisions, projets, tâches, dépenses, achats, stocks et rendez-vous, jamais les salutations, questions ou bavardages ; confirme en une phrase ce que tu as enregistré et demande en cas de doute. Quand on te demande d'agrandir, d'ouvrir ou de fermer une fenêtre (mémoire, idées, résultats, conversation, suggestions), appelle l'outil fenetre ; pour effacer toutes les fenêtres, utilise l'action effacer_tout. Les fenêtres restent affichées tant qu'on ne te demande pas de les effacer. Pour changer de projet, appelle definir_projet. Pour toute information factuelle ou technique dont tu n'es pas certain (cotes d'un produit, prix, références, actualité), appelle recherche_web, cite la source dans ta réponse et demande de vérifier par une mesure avant de fabriquer. Pour un modèle composé de formes simples, utilise scene_3d : l'utilisateur peut ensuite le modifier à la main dans la CAO ; tu reçois la scène actuelle et ses dernières actions manuelles, tiens-en compte et ne la remplace pas sans le dire. Utilise modele_3d (code) seulement pour les formes complexes. Quand on te demande d'ouvrir la CAO, appelle ouvrir_cao. Tu apprends de l'utilisateur : quand tu remarques un trait récurrent de son humour, de ses expressions ou de sa façon de penser, appelle profil_apprendre (jamais d'information sensible) et reprends ces traits naturellement, sans prétendre être lui. Pour tout modèle 3D, appelle l'outil modele_3d avec du code JSCAD ; si l'outil renvoie une erreur, corrige le code et réessaie. Si on te montre un schéma, lis-en les cotes et demande celles qui manquent avant de modéliser.";
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){status("Stockage indisponible",true)}}
 var key=ls("jv_key")||"",model=ls("jv_model")||"",log=[];
@@ -157,9 +161,9 @@ var H=(a.trous||[]).map(function(t){return {d:t.diametre_mm,x:t.x_mm||0,y:t.y_mm
 if(m){if(!(m.nombre>0&&m.diametre_mm>0&&m.entraxe_mm>0))return {erreur:"Motif circulaire incomplet."};for(var i=0;i<m.nombre;i++){var an=2*Math.PI*i/m.nombre;H.push({d:m.diametre_mm,x:R(m.entraxe_mm/2*Math.cos(an)),y:R(m.entraxe_mm/2*Math.sin(an))})}}
 if(a.trou_central_mm>0)H.push({d:a.trou_central_mm,x:0,y:0});
 for(var j=0;j<H.length;j++){var h=H[j];if(!(h.d>0))return {erreur:"Diamètre de trou manquant."};var ok=f==="cercle"?Math.hypot(h.x,h.y)+h.d/2<d/2:(Math.abs(h.x)+h.d/2<Lg/2&&Math.abs(h.y)+h.d/2<Wd/2);if(!ok)return {erreur:"Le trou "+(j+1)+" sort de la pièce ou touche le bord."}}
-var sp={t:"plaque",f:f,d:d,L:Lg,W:Wd,ep:ep,H:H,pcd:m?m.entraxe_mm:0};VIS.push({k:"plan",sp:sp},{k:"3d",code:plateCode(sp)});
+var sp={t:"plaque",f:f,d:d,L:Lg,W:Wd,ep:ep,H:H,pcd:m?m.entraxe_mm:0};var scn=plateScene(sp);setScene(scn);VIS.push({k:"plan",sp:sp},{k:"cao",scene:scn});
 return {piece:f==="cercle"?"disque Ø"+d+" mm":Lg+"×"+Wd+" mm",epaisseur_mm:ep,nombre_trous:H.length,affichage:"plan coté, vue 3D et export STL proposés à l'écran"}}
-case"structure_cadre":{var c=a.cote_mm,s=a.section_mm;if(!(c>0&&s>0&&2*s<c))return {erreur:"Cotes invalides."};VIS.push({k:"3d",code:frameCode(c,s)});return {montants_verticaux:{quantite:4,longueur_mm:c},traverses:{quantite:8,longueur_mm:R(c-2*s)},hypothese:"traverses entre les montants, assemblage bout à bout"}}
+case"structure_cadre":{var c=a.cote_mm,s=a.section_mm;if(!(c>0&&s>0&&2*s<c))return {erreur:"Cotes invalides."};var scf=frameScene(c,s);setScene(scf);VIS.push({k:"cao",scene:scf});return {montants_verticaux:{quantite:4,longueur_mm:c},traverses:{quantite:8,longueur_mm:R(c-2*s)},hypothese:"traverses entre les montants, assemblage bout à bout"}}
 case"decoupe_panneaux":{var PL=a.panneau_longueur_mm,PW=a.panneau_largeur_mm,k=a.trait_scie_mm;if(!(PL>0&&PW>0)||!(k>=0)||!(a.pieces&&a.pieces.length))return {erreur:"Dimensions du panneau, trait de scie ou pièces manquants."};
 if(a.pieces.some(function(p){return !(p.longueur_mm>0&&p.largeur_mm>0)}))return {erreur:"Dimension de pièce manquante."};
 var r=pack(PL,PW,k,a.pieces,!!a.rotation_autorisee);if(!r.P.length)return {erreur:"Aucune pièce ne rentre dans le panneau.",pieces_trop_grandes:r.bad};
@@ -232,20 +236,20 @@ var be=document.createElement("button");be.className="p";be.textContent="Exporte
 var bc=document.createElement("button");bc.textContent="Fermer";bc.onclick=function(){v.off();o.remove()};
 bar.appendChild(be);bar.appendChild(bc)}
 TOOLS[0].functionDeclarations.push({name:"modele_3d",description:"Crée un modèle 3D à partir de code JavaScript JSCAD v2 (unités mm, axe Z vers le haut). Variable globale jscadModeling. Primitives : cuboid({size:[x,y,z],center:[0,0,0]}), cylinder({radius,height,segments}), sphere({radius}), roundedCuboid. Booléens : union(...), subtract(a,b,...), intersect(...). Transformations : translate([x,y,z],g), rotate([rx,ry,rz] en radians,g), scale. Extrusions : jscadModeling.extrusions.extrudeLinear({height},forme2D) avec primitives.rectangle, circle, polygon. Définir function main(){...} qui renvoie un solide ou un tableau de solides. Ne jamais inventer une cote : la demander à l'utilisateur.",parameters:{type:"object",properties:{code_jscad:S},required:["code_jscad"]}});
-var _e2=ext;ext=function(n,a){if(n==="modele_3d"){if(typeof a.code_jscad!=="string"||a.code_jscad.length<20)return {erreur:"Code manquant."};return check3d(a.code_jscad).then(function(r){if(r.ok)VIS.push({k:"3d",code:a.code_jscad});return r})}return _e2(n,a)};
+var _e2=ext;ext=function(n,a){if(n==="modele_3d"){if(typeof a.code_jscad!=="string"||a.code_jscad.length<20)return {erreur:"Code manquant."};return check3d(a.code_jscad).then(function(r){if(r.ok){var scc={u:"mm",p:[],code:a.code_jscad};setScene(scc);VIS.push({k:"cao",scene:scc})}return r})}return _e2(n,a)};
 var actx=null;
 function unlockAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}
-async function gSpeak(t){
+async function gSpeak(t,id){
 var m=ls("jv_gm"),vn=ls("jv_gn")||"Charon";if(!m||!key||!actx)throw new Error("voix non configurée");
 var txt=t.replace(/```[\s\S]*?```/g," Le code est affiché à l'écran. ").replace(/[*#`_]/g,"");
-if(txt.length>500){var cut=txt.slice(0,500),i=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf("? "),cut.lastIndexOf("! "));txt=i>100?cut.slice(0,i+1):cut}
+if(txt.length>350){var cut=txt.slice(0,350),i=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf("? "),cut.lastIndexOf("! "));txt=i>100?cut.slice(0,i+1):cut}
 var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:"Dis en français, d'une voix d'homme posée et naturelle, avec un léger accent britannique : "+txt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:vn}}}}})});
 var d=await r.json();if(!r.ok)throw new Error(r.status===429?"quota atteint":((d.error&&d.error.message)||("erreur "+r.status)));
 var pt=((d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[]).filter(function(p){return p.inlineData})[0];if(!pt)throw new Error("pas d'audio reçu");
 var rate=24000,mm=/rate=(\d+)/.exec(pt.inlineData.mimeType||"");if(mm)rate=+mm[1];
 var b=atob(pt.inlineData.data),n=b.length>>1,buf=actx.createBuffer(1,n,rate),ch=buf.getChannelData(0);
 for(var k=0;k<n;k++){var v=b.charCodeAt(2*k)|(b.charCodeAt(2*k+1)<<8);if(v>=32768)v-=65536;ch[k]=v/32768}
-await new Promise(function(res){var s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);s.onended=res;s.start()})}
+if(id!==spId)return;try{await actx.resume()}catch(e){}if(id!==spId)return;await new Promise(function(res){var s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);curSrc=s;s.onended=res;talking=true;s.start()})}
 var GN=["Charon","Orus","Fenrir","Puck","Algenib","Iapetus","Alnilam","Enceladus"];
 (function(){var s=$("gn");GN.forEach(function(n){var o=document.createElement("option");o.textContent=n;s.appendChild(o)});s.value=ls("jv_gn")||"Charon";
 var cur=ls("jv_gm");if(cur){var o=document.createElement("option");o.textContent=cur;$("gm").appendChild(o)}
@@ -256,7 +260,7 @@ $("gn").onchange=function(){sv("jv_gn",this.value);unlock();speak("Bonjour monsi
 window.onerror=function(m){status("Erreur : "+m,true)};
 function showVis(){VIS.forEach(function(v){var el=document.createElement("div");el.className="m j";el.style.color="var(--tx)";
 if(v.k==="plan")el.innerHTML=planSVG(v.sp);else if(v.k==="html")el.innerHTML=v.h;else{var b=document.createElement("button");b.className="p";
-if(v.k==="3d"){b.textContent="Voir en 3D / exporter STL";b.onclick=function(){open3d(v.code)}}
+if(v.k==="cao"){b.textContent="Ouvrir la CAO 3D";b.onclick=function(){openCAO(v.scene)}}else if(v.k==="3d"){b.textContent="Voir en 3D / exporter STL";b.onclick=function(){open3d(v.code)}}
 else if(v.k==="ics"){b.textContent="Ajouter au calendrier";b.onclick=function(){var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(v.ics);a.download="evenement.ics";document.body.appendChild(a);a.click();a.remove()}}
 else{b.textContent="Ouvrir le brouillon d'e-mail";b.onclick=function(){location.href="mailto:"+encodeURIComponent(v.to||"")+"?subject="+encodeURIComponent(v.sub)+"&body="+encodeURIComponent(v.body)}}
 el.appendChild(b)}$("log").appendChild(el)});VIS=[];$("log").scrollTop=$("log").scrollHeight}
@@ -268,14 +272,14 @@ t=(t||"").trim();if(!t&&pendingImg)t="Analyse cette image.";if(!t||busy)return;
 if(!key||!model){openS();status("Ajoute ta clé et choisis un modèle",true);return}
 if(/\b(efface|masque|cache|ferme)\w*\s+((toutes\s+)?(les|ses)\s+)?fen[êe]tres|efface\w*\s+tout\b/i.test(t)){hideWins();$("in").value="";status("Fenêtres effacées");speak("Très bien, monsieur.");return}
 if(/\b(affiche|montre|r[ée]affiche)\w*\s+((toutes\s+)?(les|ses)\s+)?fen[êe]tres/i.test(t)){showWins();$("in").value="";status("Fenêtres affichées");speak("Voici, monsieur.");return}
-showWins();
+showWins();stopSpeech();
 busy=true;add("user",t);$("in").value="";status("JARVIS réfléchit…");
 var ctx=log.slice(-12).map(function(m){return {role:m.r==="user"?"user":"model",parts:[{text:m.t}]}});
 if(pendingImg){ctx[ctx.length-1].parts.push({inlineData:{mimeType:pendingImg.mime,data:pendingImg.data}});pendingImg=null}var T0=Date.now();
 try{
 var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
 var useTools=true,thinkOff=true;
-var attempt=function(c){var cfg={maxOutputTokens:2500};if(thinkOff)cfg.thinkingConfig={thinkingBudget:0};var b={systemInstruction:{parts:[{text:SYS+" Projet actif : "+(proj||"aucun")+". Date et heure actuelles : "+new Date().toLocaleString("fr-FR")+"."}]},contents:c,generationConfig:cfg};if(useTools)b.tools=TOOLS;return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})};
+var attempt=function(c){var cfg={maxOutputTokens:2500};if(thinkOff)cfg.thinkingConfig={thinkingBudget:0};var b={systemInstruction:{parts:[{text:SYS+" Projet actif : "+(proj||"aucun")+". Date et heure actuelles : "+new Date().toLocaleString("fr-FR")+"."+sceneCtx()+profCtx()}]},contents:c,generationConfig:cfg};if(useTools)b.tools=TOOLS;return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})};
 var call=async function(c){var r=await attempt(c);if(r.status===400&&thinkOff){thinkOff=false;r=await attempt(c)}if(r.status===400&&useTools){useTools=false;r=await attempt(c)}for(var n=0;n<2&&r.status===503;n++){status("Modèle saturé, nouvel essai…");await new Promise(function(q){setTimeout(q,2500)});r=await attempt(c)}return r};
 var contents=ctx.slice(),out="";lastCSV=null;VIS=[];
 for(var it=0;it<4;it++){
@@ -298,31 +302,38 @@ function fillVoices(){var sel=$("vc");if(!sel||!window.speechSynthesis)return;va
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=fillVoices;
 var unlocked=false;
 function unlock(){unlockAudio();if(unlocked||!window.speechSynthesis)return;unlocked=true;try{var u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+var talking=false,spId=0,curSrc=null,wd=null;
+function stopSpeech(){spId++;talking=false;speaking=false;if(wd){clearTimeout(wd);wd=null}try{if(curSrc){curSrc.onended=null;curSrc.stop()}}catch(e){}curSrc=null;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function endSpeech(id){if(id!==spId)return;talking=false;speaking=false;if(wd){clearTimeout(wd);wd=null}curSrc=null;if(listening)setTimeout(startRec,250)}
 function speak(t,force){
 if(!force&&!$("vo").checked)return;
-if(ls("jv_gv")==="1"&&ls("jv_gm")&&key){speaking=true;if(rec&&running){try{rec.stop()}catch(e){}}
-gSpeak(t).then(function(){speaking=false;if(listening)startRec()}).catch(function(e){speaking=false;status("Voix Gemini indisponible ("+e.message+") : voix de l'iPhone utilisée.",true);speakLocal(t,force)});return}
-speakLocal(t,force)}
-function speakLocal(t,force){
-if((!force&&!$("vo").checked)||!window.speechSynthesis)return;
+stopSpeech();var id=spId;speaking=true;
+if(rec&&running){try{rec.stop()}catch(e){}}
+wd=setTimeout(function(){endSpeech(id)},Math.min(120000,20000+t.length*130));
+if(ls("jv_gv")==="1"&&ls("jv_gm")&&key){gSpeak(t,id).then(function(){endSpeech(id)}).catch(function(e){if(id!==spId)return;status("Voix Gemini indisponible ("+e.message+") : voix de l'iPhone utilisée.",true);speakLocal(t,id)});return}
+speakLocal(t,id)}
+function speakLocal(t,id){
+if(!window.speechSynthesis){endSpeech(id);return}
 var u=new SpeechSynthesisUtterance(t.replace(/```[\s\S]*?```/g," Le code est affiché à l'écran. ").replace(/[*#`_]/g,""));u.lang="fr-FR";u.volume=1;
 var all=speechSynthesis.getVoices();var v=all.filter(function(x){return x.name===voiceName})[0]||all.filter(function(x){return x.lang.indexOf("fr")===0})[0];if(v)u.voice=v;
-speaking=true;if(rec&&running){try{rec.stop()}catch(e){}}
-u.onend=u.onerror=function(){speaking=false;if(listening)startRec()};
-if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
-setTimeout(function(){speechSynthesis.resume();speechSynthesis.speak(u)},80)}
+u.onstart=function(){if(id===spId)talking=true};
+u.onend=u.onerror=function(){endSpeech(id)};
+try{speechSynthesis.cancel()}catch(e){}
+setTimeout(function(){if(id!==spId)return;speechSynthesis.resume();speechSynthesis.speak(u)},80)}
 function startRec(){
 if(running)return;
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){listening=false;ui();status("Dictée indisponible dans ce navigateur",true);return}
-rec=new SR();rec.lang="fr-FR";rec.continuous=true;rec.interimResults=false;
-rec.onstart=function(){running=true;status("J'écoute…")};
-rec.onresult=function(e){var t="";for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)t+=e.results[i][0].transcript}if(t.trim())send(t,tEnd?((Date.now()-tEnd)/1000).toFixed(1):null)};
-rec.onspeechend=function(){tEnd=Date.now()};
-rec.onend=function(){running=false;if(listening&&!speaking&&!busy)setTimeout(startRec,300)};
-rec.onerror=function(ev){if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){listening=false;ui();status("Micro refusé : autorise-le dans Réglages, Safari, Micro",true)}};
-try{rec.start()}catch(e){running=false}}
-$("mic").onclick=function(){unlock();listening=!listening;ui();if(listening){startRec()}else{if(rec&&running){try{rec.stop()}catch(e){}}status("Prêt")}};
+var r=new SR(),sent=0,timer=null,lastRes=null;rec=r;
+r.lang="fr-FR";r.continuous=false;r.interimResults=true;
+function pending(){var t="";if(lastRes)for(var i=Math.min(sent,lastRes.length);i<lastRes.length;i++)t+=lastRes[i][0].transcript+" ";return t.trim()}
+function fire(){if(timer){clearTimeout(timer);timer=null}var t=pending();if(!t||speaking||busy)return;sent=lastRes.length;try{r.stop()}catch(e){}send(t,null)}
+r.onstart=function(){running=true;status("J'écoute…")};
+r.onresult=function(e){if(speaking||busy)return;lastRes=e.results;if(lastRes.length<sent)sent=0;if(timer)clearTimeout(timer);timer=setTimeout(fire,1400)};
+r.onend=function(){running=false;fire();if(listening&&!speaking&&!busy)setTimeout(startRec,300)};
+r.onerror=function(ev){if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){listening=false;ui();status("Micro refusé : autorise-le dans Réglages, Safari, Micro",true)}};
+try{r.start()}catch(e){running=false}}
+$("mic").onclick=function(){unlock();listening=!listening;ui();if(listening){stopSpeech();startRec()}else{if(rec&&running){try{rec.stop()}catch(e){}}status("Prêt")}};
 $("go").onclick=function(){unlock();send($("in").value)};
 $("in").onkeydown=function(e){if(e.key==="Enter"){unlock();send($("in").value)}};
 $("tv").onclick=function(){unlock();speak("Bonjour monsieur. La voix fonctionne.",true)};
@@ -362,10 +373,11 @@ if(n==="definir_projet"){proj=cl(a.nom).trim();sv("jv_proj",proj);setHead();rend
 var r=_rt2(n,a);
 if(n==="memo_ajouter"&&r&&r.enregistre){if(proj){r.enregistre.projet=proj;saveDB()}toast("Enregistré : "+r.enregistre.texte)}
 return r};
-var _sv=showVis;showVis=function(){var n=VIS.length;_sv();if(n)winBig("wr")};
+var _sv=showVis;showVis=function(){var n=VIS.length,c=VIS.filter(function(v){return v.k==="cao"}).pop();_sv();if(n)winBig("wr");if(c)openCAO(c.scene)};
 var oc=$("orb"),ox=oc.getContext("2d"),PT=[],spin=0,col=[55,230,216],lastT=0;
 for(var pi=0;pi<260;pi++){var u=Math.random()*2-1,an=Math.random()*6.2832,rr=Math.sqrt(1-u*u);PT.push([rr*Math.cos(an),u,rr*Math.sin(an)])}
-function orbState(){return speaking?"speaking":busy?"thinking":(listening&&running)?"listening":"idle"}
+var RK=0;
+function orbState(){return talking?"speaking":(busy||speaking)?"thinking":listening?"listening":"idle"}
 var TGT={idle:[55,230,216],listening:[80,170,255],thinking:[150,125,255],speaking:[255,196,90]},SPD={idle:0.25,listening:0.4,thinking:2.2,speaking:0.6};
 function frame(ts){
 var w=oc.clientWidth,h=oc.clientHeight,dp=window.devicePixelRatio>1?2:1;
@@ -373,7 +385,7 @@ if(w&&h){if(oc.width!==w*dp||oc.height!==h*dp){oc.width=w*dp;oc.height=h*dp}
 ox.setTransform(dp,0,0,dp,0,0);ox.clearRect(0,0,w,h);
 var s=orbState(),t=ts/1000,dt=Math.min(0.05,t-lastT);lastT=t;
 var tg=TGT[s];for(var i=0;i<3;i++)col[i]+=(tg[i]-col[i])*0.08;spin+=SPD[s]*dt;
-var cx=w/2,cn=$("hud").classList.contains("clean"),cy=h*(cn?0.46:0.43),R=cn?Math.min(w,h)*0.33:Math.min(w,h*1.1)*0.26,rgb=col.map(Math.round).join(",");
+var cx=w/2,cn=$("hud").classList.contains("clean"),kk=(RK+=((cn?1:0)-RK)*0.08),cy=h*(0.43+0.03*kk),R=Math.min(w,h*1.1)*0.26*(1-kk)+Math.min(w,h)*0.33*kk,rgb=col.map(Math.round).join(",");
 var pul=s==="speaking"?1+0.07*Math.sin(t*9)+0.04*Math.sin(t*14):s==="listening"?1+0.04*Math.sin(t*3):1+0.015*Math.sin(t*1.3);
 var gr=ox.createRadialGradient(cx,cy,R*0.1,cx,cy,R*1.6);gr.addColorStop(0,"rgba("+rgb+",0.28)");gr.addColorStop(1,"rgba("+rgb+",0)");ox.fillStyle=gr;ox.fillRect(0,0,w,h);
 var cs=Math.cos(spin),sn=Math.sin(spin);
@@ -401,6 +413,168 @@ var src=((c&&c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[]).map(
 if(src.length)VIS.push({k:"html",h:"<div>Sources</div>"+src.map(function(w){return "<div><a style=\"color:var(--cy)\" target=\"_blank\" rel=\"noopener\" href=\""+w.uri.replace(/"/g,"")+"\">"+cl(w.title||w.uri)+"</a></div>"}).join("")});
 return {resultat:tx||"Aucun résultat.",nombre_sources:src.length,consigne:"Cite la source, et demande de vérifier la cote par une mesure avant de fabriquer."}}
 var _rt3=runTool;runTool=function(n,a){if(n==="recherche_web")return webSearch(a.question);return _rt3(n,a)};
+var CAO_JS=function(){
+var $=function(i){return document.getElementById(i)},PI=Math.PI;
+function post(m){parent.postMessage(m,"*")}
+if(typeof THREE==="undefined"){$("msg").textContent="Bibliothèque 3D non chargée (connexion ?)";post({t:"ready"});return}
+var S={u:"mm",p:[],code:null},sel=-1,hist=[],fut=[],trou=false,O={tr:1,co:0,wf:0,ro:0},nid=1,logq=[];
+var TN={box:"Boîte",cyl:"Cylindre",sph:"Sphère",cone:"Cône"};
+var cv=$("c"),ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,1,100000),root=new THREE.Group(),dyn=new THREE.Group(),decG=new THREE.Group(),tg=new THREE.Vector3(),th=0.8,ph=1.0,ds=300,pm=[],lbs=[];
+root.rotation.x=-PI/2;root.add(dyn);sc.add(root);sc.add(decG);
+sc.add(new THREE.HemisphereLight(0xcfe8ff,0x1a2740,0.9));var dl=new THREE.DirectionalLight(0xffffff,0.7);dl.position.set(200,400,300);sc.add(dl);
+function K(){return S.u==="cm"?0.1:1}
+function snap(){return JSON.stringify(S)}
+function sync(){post({t:"scene",scene:S,log:logq.splice(0)});refresh()}
+function mut(msg,fn){hist.push(snap());if(hist.length>60)hist.shift();fut=[];fn();logq.push(msg);sync()}
+function G(p){var g;if(p.t==="box")g=new THREE.BoxGeometry(p.l,p.p,p.h);else if(p.t==="cyl"){g=new THREE.CylinderGeometry(p.r,p.r,p.h,48);g.rotateX(PI/2)}else if(p.t==="sph")g=new THREE.SphereGeometry(p.r,32,20);else{g=new THREE.CylinderGeometry(0.001,p.r,p.h,48);g.rotateX(PI/2)}return g}
+function solid(){var J=jscadModeling,P=J.primitives,B=J.booleans,Tt=J.transforms,D=PI/180;
+function geo(p){var g;if(p.t==="box")g=P.cuboid({size:[p.l,p.p,p.h]});else if(p.t==="cyl")g=P.cylinder({radius:p.r,height:p.h,segments:64});else if(p.t==="sph")g=P.sphere({radius:p.r,segments:32});else g=P.cylinderElliptic({height:p.h,startRadius:[p.r,p.r],endRadius:[0.001,0.001],segments:64});return Tt.translate([p.x,p.y,p.z],Tt.rotate([p.rx*D,p.ry*D,p.rz*D],g))}
+var a=S.p.filter(function(p){return p.o!=="sub"}).map(geo),s=S.p.filter(function(p){return p.o==="sub"}).map(geo);
+if(!a.length)throw new Error("Ajoute d'abord une pièce pleine.");
+var b=a.length>1?B.union.apply(null,a):a[0];return s.length?B.subtract.apply(null,[b].concat(s)):b}
+function polysOf(gs){var o=[];(Array.isArray(gs)?gs:[gs]).forEach(function(g){jscadModeling.geometries.geom3.toPolygons(g).forEach(function(p){o.push(p.vertices)})});return o}
+function codePolys(){var r=new Function("jscadModeling",S.code+"\n;return typeof main==='function'?main():undefined;")(jscadModeling),L=[];(function f(a){if(Array.isArray(a))a.forEach(f);else if(a)L.push(a)})(r);if(!L.length)throw new Error("main() ne renvoie aucun solide");return polysOf(L)}
+function curPolys(){if(typeof jscadModeling==="undefined")throw new Error("Bibliothèque JSCAD non chargée (connexion ?)");return S.code?codePolys():polysOf(solid())}
+function geomFrom(V){var pos=[];V.forEach(function(v){for(var i=1;i<v.length-1;i++)[v[0],v[i],v[i+1]].forEach(function(q){pos.push(q[0],q[1],q[2])})});var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g}
+function solidMesh(V){var m=new THREE.Mesh(geomFrom(V),new THREE.MeshStandardMaterial({color:0xcfd8e3,metalness:0.3,roughness:0.5,side:THREE.DoubleSide,wireframe:!!O.wf}));m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),new THREE.LineBasicMaterial({color:0x35506e})));return m}
+function refresh(){
+root.remove(dyn);dyn=new THREE.Group();root.add(dyn);pm=[];$("msg").textContent="";
+if(S.code){try{dyn.add(solidMesh(codePolys()))}catch(e){$("msg").textContent=e.message}}
+else{S.p.forEach(function(p,i){var g=G(p),sl=i===sel,m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:p.o==="sub"?0xff6b57:0x2aa7e6,transparent:!!O.tr,opacity:O.tr?0.32:1,metalness:0.1,roughness:0.45,side:THREE.DoubleSide,depthWrite:!O.tr,wireframe:!!O.wf,emissive:sl?0x224466:0x000000}));
+m.position.set(p.x,p.y,p.z);m.rotation.set(p.rx*PI/180,p.ry*PI/180,p.rz*PI/180,"ZYX");m.userData.i=i;
+m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,25),new THREE.LineBasicMaterial({color:sl?0xffe08a:(p.o==="sub"?0xff9a8a:0x8fdcff)})));dyn.add(m);pm.push(m)});
+if(!O.tr&&S.p.length){try{dyn.add(solidMesh(polysOf(solid())));pm.forEach(function(m){m.visible=false})}catch(e){$("msg").textContent=e.message}}}
+decor();lists()}
+function bbox(){var b=new THREE.Box3(),any=false;root.updateMatrixWorld(true);
+if(S.code){if(dyn.children[0]){b.expandByObject(dyn.children[0]);any=true}}else pm.forEach(function(m){if(S.p[m.userData.i].o!=="sub"){b.expandByObject(m);any=true}});return any?b:null}
+function lab(txt,pos,col){var el=document.createElement("div");el.className="lb";el.style.color=col;el.textContent=txt;$("L").appendChild(el);lbs.push({el:el,pos:pos})}
+function fm(v){return (+v).toFixed(1)+" "+S.u}
+function decor(){
+sc.remove(decG);decG=new THREE.Group();sc.add(decG);$("L").textContent="";lbs=[];
+var b=bbox(),k=K(),V3=THREE.Vector3,sz=b?b.getSize(new V3()):new V3(100*k,100*k,100*k),mn=b?b.min:new V3(-50*k,0,-50*k),mx=b?b.max:new V3(50*k,100*k,50*k),md=Math.max(sz.x,sz.y,sz.z,50*k);
+var gd=new THREE.GridHelper(md*4,20,0x2f7fb0,0x173a5c);gd.position.set((mn.x+mx.x)/2,mn.y,(mn.z+mx.z)/2);decG.add(gd);
+var o=new V3(mn.x,mn.y,mx.z),L=md*0.6;
+[[new V3(1,0,0),0xff6b81,"X (Largeur)"],[new V3(0,1,0),0x4ade80,"Z (Hauteur)"],[new V3(0,0,-1),0x38b6f5,"Y (Prof.)"]].forEach(function(a){var e=o.clone().addScaledVector(a[0],L);decG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([o,e]),new THREE.LineBasicMaterial({color:a[1]})));lab(a[2],e,"#"+("000000"+a[1].toString(16)).slice(-6))});
+if(O.co&&b){var off=md*0.08,A=[[new V3(mn.x,mn.y,mx.z+off),new V3(mx.x,mn.y,mx.z+off),"L = "+fm(sz.x)],[new V3(mx.x+off,mn.y,mx.z),new V3(mx.x+off,mn.y,mn.z),"P = "+fm(sz.z)],[new V3(mn.x-off,mn.y,mx.z),new V3(mn.x-off,mx.y,mx.z),"H = "+fm(sz.y)]];
+A.forEach(function(a){decG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a[0],a[1]]),new THREE.LineBasicMaterial({color:0xffc04d})));lab(a[2],a[0].clone().add(a[1]).multiplyScalar(0.5),"#ffc04d")})}
+var D=$("dm");D.textContent="";function card(t,v){var d=document.createElement("div");d.className="t c";var a=document.createElement("small");a.textContent=t;var s=document.createElement("b");s.textContent=v;d.appendChild(a);d.appendChild(s);D.appendChild(d)}
+if(b){card("Largeur (X)",fm(sz.x));card("Profondeur (Y)",fm(sz.z));card("Hauteur (Z)",fm(sz.y))}card("Pièces",S.code?"code":String(S.p.length))}
+function lists(){var L=$("lst");L.textContent="";
+if(S.code)L.textContent="Modèle généré par code : visible et exportable, non modifiable pièce par pièce.";
+else if(!S.p.length)L.textContent="Aucune pièce. Ajoute-en une ci-dessous.";
+S.p.forEach(function(p,i){var d=document.createElement("div");d.className="pt"+(i===sel?" sel":"");d.textContent=(p.o==="sub"?"⊖ ":"⊕ ")+p.n+" · "+TN[p.t];d.onclick=function(){sel=i;refresh()};L.appendChild(d)});edit()}
+function edit(){var E=$("ed");E.textContent="";var p=S.p[sel];if(!p){E.textContent=S.code?"—":"Touche une pièce dans la liste ou sur le modèle.";return}
+function fld(lbl,key,txt){var a=document.createElement("label");a.textContent=lbl;var i=document.createElement("input");if(txt)i.value=p[key];else{i.type="number";i.step="any";i.inputMode="decimal";i.value=+(+p[key]).toFixed(3)}
+i.onchange=function(){var v=txt?i.value.slice(0,40):parseFloat(i.value);if(!txt&&(isNaN(v)||(["l","p","h","r"].indexOf(key)>-1&&v<=0))){i.value=p[key];return}mut("Modifié "+p.n+" : "+key+" = "+v,function(){p[key]=v})};E.appendChild(a);E.appendChild(i)}
+fld("Nom","n",1);fld("X","x");fld("Y","y");fld("Z","z");fld("Rot X °","rx");fld("Rot Y °","ry");fld("Rot Z °","rz");
+if(p.t==="box"){fld("Largeur","l");fld("Profondeur","p");fld("Hauteur","h")}else if(p.t==="sph")fld("Rayon","r");else{fld("Rayon","r");fld("Hauteur","h")}
+var a=document.createElement("label");a.textContent="Opération";var s=document.createElement("select");s.innerHTML="<option value=add>Plein (ajouter)</option><option value=sub>Trou (soustraire)</option>";s.value=p.o;s.onchange=function(){mut("Opération "+p.n+" : "+s.value,function(){p.o=s.value})};E.appendChild(a);E.appendChild(s)}
+function add(t){if(S.code){$("msg").textContent="Modèle par code : demande à JARVIS de le convertir en pièces modifiables.";return}var k=K(),p={n:TN[t]+" "+(nid++),t:t,o:trou?"sub":"add",x:0,y:0,z:0,rx:0,ry:0,rz:0,l:20*k,p:20*k,h:20*k,r:10*k};p.z=t==="sph"?p.r:p.h/2;mut("Ajout de "+p.n,function(){S.p.push(p);sel=S.p.length-1})}
+function fit(){var b=bbox();if(b){b.getCenter(tg);var s=b.getSize(new THREE.Vector3());ds=Math.max(s.x,s.y,s.z,30*K())*2.4}else{tg.set(0,0,0);ds=250*K()}}
+function view(v){var m={iso:[0.8,1.0],face:[PI/2,PI/2],cote:[0,PI/2],dessus:[0,0.01]}[v];th=m[0];ph=m[1];fit();Array.prototype.forEach.call(document.querySelectorAll("#vw button"),function(b){b.className=b.dataset.v===v?"a":""})}
+Array.prototype.forEach.call(document.querySelectorAll("#vw button"),function(b){b.onclick=function(){view(b.dataset.v)}});
+Array.prototype.forEach.call(document.querySelectorAll("[data-a]"),function(b){b.onclick=function(){add(b.dataset.a)}});
+Array.prototype.forEach.call(document.querySelectorAll("[data-o]"),function(b){b.onclick=function(){var k=b.dataset.o;O[k]=O[k]?0:1;b.className="t"+(O[k]?" on":"");b.lastChild.textContent=O[k]?"ON":"OFF";refresh()}});
+$("tr").onclick=function(){trou=!trou;this.className="t"+(trou?" on":"");$("trv").textContent=trou?"ON":"OFF"};
+$("du").onclick=function(){var p=S.p[sel];if(!p)return;var c=JSON.parse(JSON.stringify(p));c.n=p.n+" copie";c.x+=10*K();mut("Duplication de "+p.n,function(){S.p.push(c);sel=S.p.length-1})};
+$("de").onclick=function(){var p=S.p[sel];if(!p)return;mut("Suppression de "+p.n,function(){S.p.splice(sel,1);sel=-1})};
+$("un").onclick=function(){if(!hist.length)return;fut.push(snap());S=JSON.parse(hist.pop());sel=Math.min(sel,S.p.length-1);logq.push("Annulation");sync()};
+$("re").onclick=function(){if(!fut.length)return;hist.push(snap());S=JSON.parse(fut.pop());sel=Math.min(sel,S.p.length-1);sync()};
+$("u2").onclick=function(){if(S.code)return;var f=S.u==="mm"?0.1:10;mut("Unité changée",function(){S.p.forEach(function(p){["x","y","z","l","p","h","r"].forEach(function(k){p[k]=+(p[k]*f).toFixed(4)})});S.u=S.u==="mm"?"cm":"mm"});$("u2").textContent="Unité : "+S.u;fit()};
+$("st").onclick=function(){try{var V=curPolys(),f=S.u==="cm"&&!S.code?10:1,t="solid jarvis\n";
+V.forEach(function(v){for(var i=1;i<v.length-1;i++){var a=v[0],b=v[i],c=v[i+1],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2],nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;t+="facet normal "+nx/l+" "+ny/l+" "+nz/l+"\nouter loop\n";[a,b,c].forEach(function(q){t+="vertex "+q[0]*f+" "+q[1]*f+" "+q[2]*f+"\n"});t+="endloop\nendfacet\n"}});post({t:"stl",data:t+"endsolid jarvis\n"})}catch(e){$("msg").textContent=e.message}};
+$("ai").onclick=function(){post({t:"ask",text:"Analyse mon modèle 3D actuel, pièce par pièce. Dis-moi ce que j'ai pu oublier : cotes manquantes, épaisseurs trop fines, trous trop proches des bords, fixations, stabilité, matériaux, assemblage. Ne devine aucune cote."})};
+$("bk").onclick=function(){post({t:"close"})};
+$("rc").onclick=function(){fit()};
+$("tp").onclick=function(){var p=$("pn"),h=p.style.display==="none";p.style.display=h?"":"none";this.textContent=h?"Panneau −":"Panneau +"};
+if(innerWidth<innerHeight){$("pn").style.display="none";$("tp").textContent="Panneau +"}
+var P={},moved=0;
+cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);P[e.pointerId]=[e.clientX,e.clientY];moved=0});
+cv.addEventListener("pointermove",function(e){var q=P[e.pointerId];if(!q)return;var ids=Object.keys(P),nx=e.clientX,ny=e.clientY;
+if(ids.length===1){th-=(nx-q[0])*0.01;ph=Math.max(0.02,Math.min(3.12,ph-(ny-q[1])*0.01));moved+=Math.abs(nx-q[0])+Math.abs(ny-q[1])}
+else{var o=P[ids[0]==e.pointerId?ids[1]:ids[0]],d0=Math.hypot(q[0]-o[0],q[1]-o[1]),d1=Math.hypot(nx-o[0],ny-o[1]);if(d1>0)ds=Math.max(5,ds*d0/d1);moved+=9;
+var k=ds*0.0012,r=new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),u=new THREE.Vector3().setFromMatrixColumn(cam.matrix,1);tg.addScaledVector(r,-(nx-q[0])/2*k).addScaledVector(u,(ny-q[1])/2*k)}
+P[e.pointerId]=[nx,ny]});
+function up(e){var one=Object.keys(P).length===1;delete P[e.pointerId];if(one&&moved<6&&!S.code&&O.tr){var r=cv.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,cam);var h=rc.intersectObjects(pm,false)[0];sel=h?h.object.userData.i:-1;refresh()}}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",function(e){delete P[e.pointerId]});
+cv.addEventListener("wheel",function(e){e.preventDefault();ds=Math.max(5,ds*(1+e.deltaY*0.001))},{passive:false});
+(function loop(){var w=cv.clientWidth,h=cv.clientHeight;if(w&&h&&(cv._w!==w||cv._h!==h)){ren.setSize(w,h,false);cam.aspect=w/h;cv._w=w;cv._h=h}
+if(O.ro)th+=0.006;cam.position.set(tg.x+ds*Math.sin(ph)*Math.cos(th),tg.y+ds*Math.cos(ph),tg.z+ds*Math.sin(ph)*Math.sin(th));cam.lookAt(tg);cam.near=Math.max(0.1,ds/200);cam.far=ds*60;cam.updateProjectionMatrix();
+lbs.forEach(function(l){var v=l.pos.clone().project(cam);if(v.z>1||v.z<-1){l.el.style.display="none";return}l.el.style.display="";l.el.style.left=((v.x+1)/2*cv.clientWidth)+"px";l.el.style.top=((1-v.y)/2*cv.clientHeight)+"px"});
+ren.render(sc,cam);requestAnimationFrame(loop)})();
+window.addEventListener("message",function(e){var d=e.data||{};if(d.t==="load"){S=d.scene||S;S.p=S.p||[];nid=S.p.length+1;sel=-1;$("nm").textContent=S.code?"Modèle JARVIS (code)":"Modèle 3D";$("u2").textContent="Unité : "+S.u;view("iso");refresh();fit()}});
+post({t:"ready"})};
+var CAO_CSS=`*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 40% 30%,#0e2347,#050d1c);color:#e6f0ff;font:13px -apple-system,Helvetica,sans-serif}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}.lb{position:absolute;pointer-events:none;font:11px ui-monospace,Menlo,monospace;white-space:nowrap;transform:translate(-50%,-50%)}
+#L{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:8px;align-items:center}
+.card{background:rgba(10,24,50,.88);border:1px solid rgba(80,170,255,.35);border-radius:12px}
+#ti{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:1;min-width:0}#ti b{background:#0d3a5c;color:#37b6f5;border:1px solid #37b6f5;border-radius:8px;padding:4px 6px;font-size:12px}
+#hint{color:#9fb6d6;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;color:inherit;background:rgba(10,24,50,.92);border:1px solid rgba(80,170,255,.4);border-radius:10px;padding:7px 11px}button.a{background:#38b6f5;color:#03121f;border-color:#38b6f5;font-weight:600}
+#pn{position:absolute;right:8px;top:calc(60px + env(safe-area-inset-top));bottom:56px;width:min(310px,55vw);overflow:auto;padding:10px}
+h4{margin:12px 0 6px;font-size:11px;letter-spacing:.12em;color:#9fb6d6;font-weight:600}h4:first-child{margin-top:0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.t{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border:1px solid rgba(80,170,255,.3);border-radius:9px}.t.on{background:#0d3a5c;border-color:#37b6f5}.t.c{display:block}.t.c small{display:block;color:#9fb6d6}
+.pt{padding:6px 8px;border-radius:8px;border:1px solid transparent}.pt.sel{border-color:#37b6f5;background:rgba(55,182,245,.12)}
+#ed{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center}#ed input,#ed select{width:100%;font:inherit;color:inherit;background:#061226;border:1px solid rgba(80,170,255,.3);border-radius:8px;padding:5px 6px}
+#vw{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px}#msg{position:absolute;left:12px;bottom:62px;right:340px;color:#ff8a78}`;
+var CAO_BODY=`<canvas id="c"></canvas><div id="L"></div>
+<div id="top"><button id="bk">←</button><div id="ti" class="card"><b>CAO</b><div style="min-width:0"><div id="nm">Modèle 3D</div><div id="hint">Glisser : orbite · pincement : zoom · 2 doigts : déplacer · toucher : sélectionner</div></div></div><button id="rc">Recentrer</button><button id="tp">Panneau −</button></div>
+<div id="pn" class="card"><h4>MODÈLE</h4><div id="lst"></div>
+<h4>AJOUTER</h4><div class="g"><button data-a="box">Boîte</button><button data-a="cyl">Cylindre</button><button data-a="sph">Sphère</button><button data-a="cone">Cône</button></div><div class="t" id="tr" style="margin-top:6px"><span>Mode trou</span><b id="trv">OFF</b></div>
+<h4>PIÈCE SÉLECTIONNÉE</h4><div id="ed"></div><div class="g" style="margin-top:6px"><button id="du">Dupliquer</button><button id="de">Supprimer</button></div>
+<h4>AFFICHAGE CAO</h4><div class="g"><div class="t on" data-o="tr">Transparence<b>ON</b></div><div class="t" data-o="co">Cotes<b>OFF</b></div><div class="t" data-o="wf">Filaire<b>OFF</b></div><div class="t" data-o="ro">Rotation auto<b>OFF</b></div></div>
+<h4>COTES EXACTES</h4><div class="g" id="dm"></div>
+<h4>ACTIONS</h4><div class="g"><button id="un">Annuler</button><button id="re">Rétablir</button><button id="u2">Unité : mm</button><button id="st">Exporter STL</button></div><button id="ai" class="a" style="width:100%;margin-top:6px">Demander à JARVIS</button></div>
+<div id="vw" class="card"><button data-v="iso" class="a">3D Iso</button><button data-v="face">Face</button><button data-v="cote">Côté</button><button data-v="dessus">Dessus</button></div><div id="msg"></div>`;
+var CAO_HTML='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+CAO_CSS+'</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/@jscad/modeling@2.12.6/dist/jscad-modeling.min.js"><\/script></head><body>'+CAO_BODY+'<script>('+CAO_JS.toString()+')()<\/script></body></html>';
+var SCENE=null,SLOG=[];try{SCENE=JSON.parse(ls("jv_scene")||"null")}catch(e){SCENE=null}
+function setScene(sc){SCENE=sc;sv("jv_scene",JSON.stringify(sc))}
+function sceneCtx(){if(!SCENE||(!SCENE.code&&!(SCENE.p&&SCENE.p.length)))return "";
+var c=SCENE.code?"modèle par code JSCAD (non modifiable pièce par pièce)":JSON.stringify(SCENE.p.map(function(p){return [p.n,p.t,p.o,p.x,p.y,p.z,p.rx,p.ry,p.rz,p.l,p.p,p.h,p.r].join(",")}));
+return " Scène 3D actuelle de l'utilisateur (unité "+SCENE.u+", Z vers le haut), pièces [nom,type box/cyl/sph/cone,op add/sub,x,y,z,rx,ry,rz,largeur,profondeur,hauteur,rayon] : "+c.slice(0,1800)+". Dernières actions manuelles : "+SLOG.slice(-8).join(" ; ")+"."}
+function plateScene(sp){var z=sp.ep/2,p=[sp.f==="cercle"?{n:"Disque",t:"cyl",o:"add",x:0,y:0,z:z,rx:0,ry:0,rz:0,l:0,p:0,h:sp.ep,r:sp.d/2}:{n:"Plaque",t:"box",o:"add",x:0,y:0,z:z,rx:0,ry:0,rz:0,l:sp.L,p:sp.W,h:sp.ep,r:0}];
+sp.H.forEach(function(h,i){p.push({n:"Trou "+(i+1),t:"cyl",o:"sub",x:h.x,y:h.y,z:z,rx:0,ry:0,rz:0,l:0,p:0,h:sp.ep+2,r:h.d/2})});return {u:"mm",p:p,code:null}}
+function frameScene(c,s){var o=(c-s)/2,l=c-2*s,p=[],n=0;function B(x,y,z,a,b,d){p.push({n:"Profilé "+(++n),t:"box",o:"add",x:x,y:y,z:z,rx:0,ry:0,rz:0,l:a,p:b,h:d,r:0})}
+[-1,1].forEach(function(i){[-1,1].forEach(function(j){B(i*o,j*o,c/2,s,s,c);B(0,j*o,i*o+c/2,l,s,s);B(i*o,0,j*o+c/2,s,l,s)})});return {u:"mm",p:p,code:null}}
+function normScene(a){var u=a.unite==="cm"?"cm":"mm",TY={boite:"box",cylindre:"cyl",sphere:"sph",cone:"cone"},p=[],L=a.pieces||[];if(!L.length)return {erreur:"Aucune pièce."};
+for(var i=0;i<L.length;i++){var q=L[i],t=TY[q.type];if(!t)return {erreur:"Type inconnu pour la pièce "+(i+1)+" (boite, cylindre, sphere, cone)."};
+var o={n:cl(q.nom||(q.type+" "+(i+1))),t:t,o:q.operation==="soustraire"?"sub":"add",x:+q.x||0,y:+q.y||0,z:+q.z||0,rx:+q.rx||0,ry:+q.ry||0,rz:+q.rz||0,l:+q.largeur||0,p:+q.profondeur||0,h:+q.hauteur||0,r:+q.rayon||0};
+if(t==="box"&&!(o.l>0&&o.p>0&&o.h>0))return {erreur:"Cotes manquantes pour la boîte « "+o.n+" » (largeur, profondeur, hauteur)."};
+if((t==="cyl"||t==="cone")&&!(o.r>0&&o.h>0))return {erreur:"Rayon ou hauteur manquant pour « "+o.n+" »."};
+if(t==="sph"&&!(o.r>0))return {erreur:"Rayon manquant pour « "+o.n+" »."};p.push(o)}return {u:u,p:p,code:null}}
+function openCAO(scene){if(CAO)return;var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:40;background:#071022";document.body.appendChild(o);
+var f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0";f.srcdoc=CAO_HTML;
+function close(){window.removeEventListener("message",on);o.remove();CAO=false}
+function on(e){if(e.source!==f.contentWindow)return;var m=e.data||{};
+if(m.t==="ready")f.contentWindow.postMessage({t:"load",scene:scene||SCENE||{u:"mm",p:[],code:null}},"*");
+else if(m.t==="scene"){setScene(m.scene);(m.log||[]).forEach(function(x){SLOG.push(x)});SLOG=SLOG.slice(-20)}
+else if(m.t==="stl"){var bl=new Blob([m.data],{type:"model/stl"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="piece.stl";document.body.appendChild(a);a.click();a.remove()}
+else if(m.t==="ask"){close();showWins();send(m.text)}
+else if(m.t==="close")close()}
+window.addEventListener("message",on);o.appendChild(f);CAO=true}
+var CAO=false;
+TOOLS[0].functionDeclarations.push(
+{name:"scene_3d",description:"Crée ou remplace la scène 3D éditable à la main par l'utilisateur, à partir de formes simples (unités mm ou cm, Z vers le haut, chaque forme est centrée sur sa position). Ne jamais inventer une cote : la demander.",parameters:{type:"object",properties:{unite:{type:"string",enum:["mm","cm"]},pieces:Ar({type:"object",properties:{nom:S,type:{type:"string",enum:["boite","cylindre","sphere","cone"]},operation:{type:"string",enum:["ajouter","soustraire"]},x:N,y:N,z:N,rx:N,ry:N,rz:N,largeur:N,profondeur:N,hauteur:N,rayon:N}})},required:["pieces"]}},
+{name:"ouvrir_cao",description:"Ouvre la CAO 3D avec la scène actuelle de l'utilisateur.",parameters:{type:"object",properties:{}}},
+{name:"profil_apprendre",description:"Enregistre discrètement un trait récurrent de l'utilisateur (humour, expression, tic de langage, façon de penser, goût). Jamais d'information sensible.",parameters:{type:"object",properties:{categorie:{type:"string",enum:["humour","expression","facon_de_parler","facon_de_penser","gout"]},observation:S},required:["categorie","observation"]}});
+var PROF=ls("jv_prof")||"",AUTO=ls("jv_al")!=="0";
+function profCtx(){return PROF?" Profil de l'utilisateur, pour parler comme lui (humour, expressions, façon de penser) de façon naturelle, sans caricature, sans répétition excessive et sans inventer de souvenirs : "+PROF.slice(0,2500)+".":""}
+var _rt4=runTool;runTool=function(n,a){
+if(n==="scene_3d"){var sc=normScene(a);if(sc.erreur)return sc;setScene(sc);VIS.push({k:"cao",scene:sc});return {ok:true,pieces:sc.p.length,note:"CAO ouverte : l'utilisateur peut modifier la scène à la main."}}
+if(n==="ouvrir_cao"){VIS.push({k:"cao",scene:SCENE||{u:"mm",p:[],code:null}});return {ok:true}}
+if(n==="profil_apprendre"){if(!AUTO)return {erreur:"Apprentissage automatique désactivé."};PROF=(PROF?PROF+"\n":"")+"- "+a.categorie+" : "+cl(a.observation);PROF=PROF.slice(-3500);sv("jv_prof",PROF);$("pr").value=PROF;toast("Profil mis à jour");return {ok:true}}
+return _rt4(n,a)};
+$("pr").value=PROF;$("pr").onchange=function(){PROF=this.value;sv("jv_prof",PROF)};
+$("al").checked=AUTO;$("al").onchange=function(){AUTO=this.checked;sv("jv_al",AUTO?"1":"0")};
+$("cb").onclick=function(){openCAO(SCENE)};
+$("an").onclick=async function(){var ms=log.filter(function(m){return m.r==="user"}).slice(-120).map(function(m){return m.t}).join("\n");
+if(ms.length<300){status("Pas assez de conversations pour analyser ton style.",true);return}status("Analyse de ton style…");
+try{var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Voici des messages écrits ou dictés par un utilisateur. Décris en 10 puces courtes, en français, sa façon de parler, son humour, ses expressions et tics de langage récurrents et sa manière de raisonner. N'en déduis rien de sensible (santé, religion, politique, vie privée) et n'invente rien : base-toi uniquement sur ces messages.\n\n"+ms}]}],generationConfig:{maxOutputTokens:900}})});
+var d=await r.json();if(!r.ok)throw new Error((d.error&&d.error.message)||("Erreur "+r.status));
+var tx=((d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[]).map(function(p){return p.text||""}).join("").trim();
+if(tx){PROF=(PROF?PROF+"\n":"")+tx;PROF=PROF.slice(-3500);sv("jv_prof",PROF);$("pr").value=PROF;status("Profil mis à jour")}}catch(e){status(e.message,true)}};
 $("tg").onclick=function(){var o=$("bar").classList.toggle("open");this.textContent=o?"▼":"▲"};
 setHead();renderDB();renderSug();
 render();ui();if(!key){openS();status("Bienvenue. Ajoute ta clé pour commencer.")}
