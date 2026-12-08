@@ -72,6 +72,7 @@ button.on{background:var(--red);border-color:var(--red);color:#fff}
 <label>Mon profil : style, humour, expressions (modifiable)</label><textarea id="pr" rows="5"></textarea>
 <label><input type="checkbox" id="al"> Apprentissage automatique de mon style</label>
 <div class="row"><button id="an">Analyser mes conversations</button></div>
+<label>Journal d'erreurs (à m'envoyer en cas de problème)</label><textarea id="er" rows="4" readonly></textarea><div class="row"><button id="ec">Copier le journal</button><button id="ee">Vider</button></div>
 <div class="row"><button id="tv">Tester la voix</button></div>
 <div class="row"><button id="sv" class="p">Enregistrer</button><button id="ex">Exporter la mémoire</button><button id="cl">Effacer la mémoire</button></div>
 </div>
@@ -257,7 +258,10 @@ $("gv").checked=ls("jv_gv")==="1";
 $("gv").onchange=function(){sv("jv_gv",this.checked?"1":"0");unlockAudio()};
 $("gm").onchange=function(){sv("jv_gm",this.value)};
 $("gn").onchange=function(){sv("jv_gn",this.value);unlock();speak("Bonjour monsieur. Voici cette voix.",true)}})();
-window.onerror=function(m){status("Erreur : "+m,true)};
+var ERRS=(ls("jv_err")||"").split("\n").filter(Boolean),ACT="";
+function logErr(m){ERRS.push(new Date().toLocaleTimeString("fr-FR")+" ["+ACT+"] "+m);ERRS=ERRS.slice(-30);sv("jv_err",ERRS.join("\n"));var e=document.getElementById("er");if(e)e.value=ERRS.join("\n")}
+window.onerror=function(m,src,line,col,err){var d=(err&&err.message)||m,w=src?" ("+String(src).split("/").pop().slice(0,30)+":"+line+")":"";logErr(d+w);if(/^Script error/i.test(String(m))&&!src)status("Erreur interne sans détail : voir Réglages, Journal d'erreurs",true);else status("Erreur : "+d+w,true)};
+window.addEventListener("unhandledrejection",function(e){var r=e.reason;logErr("Promesse : "+((r&&r.message)||r))});
 function showVis(){VIS.forEach(function(v){var el=document.createElement("div");el.className="m j";el.style.color="var(--tx)";
 if(v.k==="plan")el.innerHTML=planSVG(v.sp);else if(v.k==="html")el.innerHTML=v.h;else{var b=document.createElement("button");b.className="p";
 if(v.k==="cao"){b.textContent="Ouvrir la CAO 3D";b.onclick=function(){openCAO(v.scene)}}else if(v.k==="3d"){b.textContent="Voir en 3D / exporter STL";b.onclick=function(){open3d(v.code)}}
@@ -267,7 +271,7 @@ el.appendChild(b)}$("log").appendChild(el)});VIS=[];$("log").scrollTop=$("log").
 $("ph").onclick=function(){$("pf").click()};
 $("pf").onchange=function(){var f=this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);pendingImg={mime:"image/jpeg",data:c.toDataURL("image/jpeg",0.8).split(",")[1]};status("Photo prête : écris ou dicte ta question, puis envoie.")};im.src=fr.result};fr.readAsDataURL(f);this.value=""};
 var tEnd=0;
-async function send(t,dd){
+async function send(t,dd){ACT="envoi";
 t=(t||"").trim();if(!t&&pendingImg)t="Analyse cette image.";if(!t||busy)return;
 if(!key||!model){openS();status("Ajoute ta clé et choisis un modèle",true);return}
 if(/\b(efface|masque|cache|ferme)\w*\s+((toutes\s+)?(les|ses)\s+)?fen[êe]tres|efface\w*\s+tout\b/i.test(t)){hideWins();$("in").value="";status("Fenêtres effacées");speak("Très bien, monsieur.");return}
@@ -305,7 +309,7 @@ function unlock(){unlockAudio();if(unlocked||!window.speechSynthesis)return;unlo
 var talking=false,spId=0,curSrc=null,wd=null;
 function stopSpeech(){spId++;talking=false;speaking=false;if(wd){clearTimeout(wd);wd=null}try{if(curSrc){curSrc.onended=null;curSrc.stop()}}catch(e){}curSrc=null;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
 function endSpeech(id){if(id!==spId)return;talking=false;speaking=false;if(wd){clearTimeout(wd);wd=null}curSrc=null;if(listening)setTimeout(startRec,250)}
-function speak(t,force){
+function speak(t,force){ACT="voix";
 if(!force&&!$("vo").checked)return;
 stopSpeech();var id=spId;speaking=true;
 if(rec&&running){try{rec.stop()}catch(e){}}
@@ -320,7 +324,7 @@ u.onstart=function(){if(id===spId)talking=true};
 u.onend=u.onerror=function(){endSpeech(id)};
 try{speechSynthesis.cancel()}catch(e){}
 setTimeout(function(){if(id!==spId)return;speechSynthesis.resume();speechSynthesis.speak(u)},80)}
-function startRec(){
+function startRec(){ACT="dictée";
 if(running)return;
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){listening=false;ui();status("Dictée indisponible dans ce navigateur",true);return}
@@ -544,7 +548,7 @@ var o={n:cl(q.nom||(q.type+" "+(i+1))),t:t,o:q.operation==="soustraire"?"sub":"a
 if(t==="box"&&!(o.l>0&&o.p>0&&o.h>0))return {erreur:"Cotes manquantes pour la boîte « "+o.n+" » (largeur, profondeur, hauteur)."};
 if((t==="cyl"||t==="cone")&&!(o.r>0&&o.h>0))return {erreur:"Rayon ou hauteur manquant pour « "+o.n+" »."};
 if(t==="sph"&&!(o.r>0))return {erreur:"Rayon manquant pour « "+o.n+" »."};p.push(o)}return {u:u,p:p,code:null}}
-function openCAO(scene){if(CAO)return;var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:40;background:#071022";document.body.appendChild(o);
+function openCAO(scene){ACT="CAO";if(CAO)return;var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:40;background:#071022";document.body.appendChild(o);
 var f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0";f.srcdoc=CAO_HTML;
 function close(){window.removeEventListener("message",on);o.remove();CAO=false}
 function on(e){if(e.source!==f.contentWindow)return;var m=e.data||{};
@@ -575,6 +579,7 @@ try{var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"
 var d=await r.json();if(!r.ok)throw new Error((d.error&&d.error.message)||("Erreur "+r.status));
 var tx=((d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[]).map(function(p){return p.text||""}).join("").trim();
 if(tx){PROF=(PROF?PROF+"\n":"")+tx;PROF=PROF.slice(-3500);sv("jv_prof",PROF);$("pr").value=PROF;status("Profil mis à jour")}}catch(e){status(e.message,true)}};
+$("er").value=ERRS.join("\n");$("ec").onclick=function(){var t=ERRS.join("\n")||"(journal vide)";try{navigator.clipboard.writeText(t).then(function(){toast("Journal copié")},function(){toast("Copie impossible : sélectionne le texte")})}catch(e){toast("Copie impossible : sélectionne le texte")}};$("ee").onclick=function(){ERRS=[];sv("jv_err","");$("er").value=""};
 $("tg").onclick=function(){var o=$("bar").classList.toggle("open");this.textContent=o?"▼":"▲"};
 setHead();renderDB();renderSug();
 render();ui();if(!key){openS();status("Bienvenue. Ajoute ta clé pour commencer.")}
